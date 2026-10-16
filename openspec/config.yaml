@@ -1,0 +1,61 @@
+schema: spec-driven
+
+# Contexto global del proyecto (guía para artefactos y decisiones en OpenSpec)
+context: |
+  Proyecto: "4 Aventuras Cocorná" - Plataforma web SPA para agencia de turismo de aventura y deportes extremos en Cocorná, Antioquia, Colombia.
+  
+  Dominio y Modelo de Negocio:
+  - Servicios: Tours de cuatrimotos (Niveles 1 a 4 y Buggy Melcocho), deportes extremos (Rafting, Parapente, Paintball, Torrentismo) y servicios especiales (Hospedaje/Hotel, Plan Día de Sol).
+  - Flujo de Conversión / Reserva: Sin pasarela bancaria directa. El embudo de reserva (CustomPlanModal, ModalBuggy, ServiceReservationModal, ContactSection) recopila fecha, pasajeros (adultos y niños), selección de vehículos y servicios adicionales, calculando totales en Pesos Colombianos (COP) y redirigiendo al usuario a WhatsApp (+573145034676) con un mensaje preformateado para cierre comercial.
+  - Idioma: Todos los artefactos de OpenSpec, la interfaz de usuario, descripciones, mensajes de reserva y copys deben redactarse en Español. Nombres técnicos de código en inglés o convención mixta ya establecida.
+  
+  Stack Tecnológico y Tooling:
+  - Runtime & Framework: React 19 (^19.0.0), React DOM (^19.0.0), React Router DOM v7 (^7.5.1).
+  - Bundler & Tooling: Create React App con @craco/craco (^7.1.0) para resolver aliases y fallbacks de Webpack 5.
+  - Gestor de Paquetes: Yarn (yarn@1.22.22). Usar siempre yarn para comandos de dependencias y scripts (yarn start, yarn build, yarn test).
+  - Lenguaje: JavaScript moderno (ES6+) con JSX. No se utiliza TypeScript (components.json define tsx: false).
+  - Alias de Rutas: Utilizar siempre el alias '@/...' configurado en craco.config.js y jsconfig.json para importar desde 'src/'.
+  
+  Estilos y UI:
+  - Tailwind CSS v3 con tailwindcss-animate y variables CSS en src/index.css.
+  - Librería de Componentes: shadcn/ui en formato JSX ubicado en src/components/ui/ (basado en Radix UI primitives, class-variance-authority, clsx, tailwind-merge vía cn()).
+  - Identidad Visual: Color primario naranja característico #FF5404 (--orange-500: 255 84 4), tema claro/oscuro soportado por next-themes (ThemeProvider), tipografías de impacto (Anton, Bebas Neue, Black Ops One) y animaciones de adrenalina.
+  - Iconografía: Lucide React (^0.507.0). En datos dinámicos (mock.js) los iconos se referencian por nombre string y se resuelven mediante iconMap en los componentes de detalle.
+  
+  Manejo de Datos y Estado:
+  - Catálogo y configuraciones centralizadas en src/data/mock.js (specialServices, tours, galleryImages, whatsappNumber, businessInfo).
+  - Estado local con React Hooks (useState, useEffect, useToast). Si se requiere conexión con backend en el futuro, usar axios respetando REACT_APP_BACKEND_URL.
+  - Mobile-First: Prioridad absoluta para dispositivos móviles debido al perfil de usuarios que reservan planes turísticos desde smartphones.
+
+# Reglas por artefacto para cambios en OpenSpec
+rules:
+  proposal:
+    - "Redactar siempre en español."
+    - "Explicar con claridad el valor de negocio y el impacto en la experiencia del turista o en el embudo de conversión a WhatsApp."
+    - "Identificar explícitamente si se modifican estructuras en src/data/mock.js, componentes UI existentes o flujos de reserva."
+    - "Declarar capacidades duraderas en kebab-case coherentes con el dominio (ej. tour-catalog, booking-funnel, special-services, theme-ui)."
+  specs:
+    - "Redactar requerimientos y escenarios en formato BDD (Given / When / Then) en español."
+    - "Contemplar casos borde: capacidad máxima de vehículos (individual vs pareja), validación de edades mínimas de actividades extremas, selección de fechas pasadas o inválidas, y cálculo correcto de precios en COP."
+    - "Especificar la estructura y contenido del mensaje saliente hacia WhatsApp cuando involucre reservas o contacto."
+  design:
+    - "Basar nuevos componentes visuales en los primitivos existentes de shadcn/ui (src/components/ui/) y utilidades de Tailwind CSS."
+    - "Mantener la paleta de colores corporativa (#FF5404 / variables orange) y el soporte para modo oscuro."
+    - "Incluir consideraciones responsivas y táctiles para mobile-first."
+    - "En caso de requerir nuevos iconos de Lucide, asegurar su inclusión en los diccionarios iconMap si provienen de datos dinámicos."
+  tasks:
+    - "Desglosar tareas atómicas y verificables en orden lógico de implementación."
+    - "Incluir tareas de verificación con 'yarn test' (o pruebas unitarias) y comprobación de build con 'yarn build'."
+    - "Verificar que no se introduzcan errores de linting ni incompatibilidades con React 19 o los fallbacks de Webpack 5 en craco."
+
+# Guía operativa para ejecución y archivado
+operations:
+  apply:
+    guidance:
+      - "Mantener consistencia con los patrones existentes en src/components y el alias '@/lib' o '@/components'."
+      - "Probar la compilación mediante 'yarn build' para asegurar que craco y webpack resuelvan correctamente todos los módulos."
+      - "Garantizar que los textos de la interfaz conserven un tono enérgico, aventurero y en español claro para el mercado colombiano e internacional."
+  archive:
+    guidance:
+      - "Consolidar las especificaciones definitivas en openspec/specs/ antes del cierre del cambio."
+      - "Verificar que la documentación refleje con precisión el comportamiento final implementado."
