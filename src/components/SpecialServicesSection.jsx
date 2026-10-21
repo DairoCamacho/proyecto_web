@@ -6,10 +6,12 @@ import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Clock, Users, Zap, MessageCircle, Eye, Flame } from "lucide-react";
 import { specialServices } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 import ServiceReservationModal from "./ServiceReservationModal";
 
 const ServiceSection = () => {
   const navigate = useNavigate();
+  const { currency, formatPrice } = useCurrency();
   const [selectedService, setSelectedService] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -258,7 +260,7 @@ const ServiceSection = () => {
                           className="text-2xl md:text-2xl text-white font-black"
                           style={{ fontFamily: "Teko, sans-serif" }}
                         >
-                          {service.price}
+                          {formatPrice(service.price)}
                         </div>
                       </motion.div>
                       <motion.div 
@@ -273,7 +275,7 @@ const ServiceSection = () => {
                           className="text-2xl md:text-2xl text-white font-black"
                           style={{ fontFamily: "Teko, sans-serif" }}
                         >
-                          {service.price2}
+                          {service.price2 && /[0-9]{2,}/.test(service.price2) ? formatPrice(service.price2) : service.price2}
                         </div>
                       </motion.div>
                     </motion.div>

@@ -3,6 +3,7 @@ import { Button } from "./ui/button";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { businessInfo } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 import PromoPopup from "./PromoPopup"; // ← Solo una importación
 
 const fondoimagen = 'https://res.cloudinary.com/dbfu8oxjn/image/upload/v1759980119/tire-tracks-motorcycle-car-wheel-260nw-2522366741_x9bgss.webp';
@@ -11,6 +12,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { currency, setCurrency, toggleCurrency } = useCurrency();
   const [showPromo, setShowPromo] = useState(true); // ← Solo un estado
 
   useEffect(() => {
@@ -31,6 +33,7 @@ const Navbar = () => {
 
   const navItems = [
     { name: "Inicio", id: "inicio" },
+    { name: "Destinos", id: "destinos" },
     { name: "Tours", id: "tours" },
     { name: "Combos", id: "services" },
     { name: "Galería", id: "galeria" },
@@ -212,10 +215,50 @@ const Navbar = () => {
                   {item.name}
                 </button>
               ))}
+
+              {/* Selector Multidivisa Desktop */}
+              <div className="ml-4 flex items-center bg-black/60 border border-white/20 rounded-full p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setCurrency("COP")}
+                  className={`px-3 py-1 rounded-full font-bold transition-all ${
+                    currency === "COP"
+                      ? "bg-[#FF5404] text-white shadow"
+                      : "text-gray-300 hover:text-white"
+                  }`}
+                  style={{ fontFamily: 'Barlow, sans-serif' }}
+                  title="Moneda: Peso Colombiano"
+                >
+                  🇨🇴 COP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrency("USD")}
+                  className={`px-3 py-1 rounded-full font-bold transition-all ${
+                    currency === "USD"
+                      ? "bg-[#FF5404] text-white shadow"
+                      : "text-gray-300 hover:text-white"
+                  }`}
+                  style={{ fontFamily: 'Barlow, sans-serif' }}
+                  title="Currency: US Dollar"
+                >
+                  🇺🇸 USD
+                </button>
+              </div>
             </div>
 
-            {/* Mobile Menu Button - Hamburguesa animada */}
-            <div className="md:hidden flex items-center">
+            {/* Mobile Controls: Currency Switcher & Hamburguesa animada */}
+            <div className="md:hidden flex items-center space-x-2">
+              <button
+                type="button"
+                onClick={toggleCurrency}
+                className="px-2.5 py-1 rounded-full bg-black/60 border border-white/30 text-white font-bold text-xs flex items-center space-x-1 hover:border-[#FF5404] transition-colors"
+                style={{ fontFamily: 'Barlow, sans-serif' }}
+                title="Cambiar divisa COP / USD"
+              >
+                <span>{currency === "COP" ? "🇨🇴 COP" : "🇺🇸 USD"}</span>
+              </button>
+
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -255,6 +298,37 @@ const Navbar = () => {
                     {item.name}
                   </button>
                 ))}
+
+                {/* Mobile Currency Bar */}
+                <div className="pt-2 px-2 border-t border-white/10 flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-semibold" style={{ fontFamily: 'Barlow, sans-serif' }}>
+                    Moneda / Currency:
+                  </span>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrency("COP")}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                        currency === "COP"
+                          ? "bg-[#FF5404] text-white"
+                          : "bg-white/10 text-gray-300"
+                      }`}
+                    >
+                      🇨🇴 COP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrency("USD")}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                        currency === "USD"
+                          ? "bg-[#FF5404] text-white"
+                          : "bg-white/10 text-gray-300"
+                      }`}
+                    >
+                      🇺🇸 USD
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}

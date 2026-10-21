@@ -51,6 +51,7 @@ import {
   
 } from "lucide-react";
 import { tours, whatsappNumber } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 import CustomPlanModal from "./CustomPlanModal";
 import ModalBuggy from "./ModalBuggy";
 
@@ -90,6 +91,7 @@ const iconMap = {
 const TourDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { currency, formatPrice } = useCurrency();
   const [tour, setTour] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [scrollY, setScrollY] = useState(0);
@@ -174,12 +176,22 @@ const [isBuggyModalOpen, setIsBuggyModalOpen] = useState(false);
   if (!tour) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#071925] to-black">
-        <div className="text-center text-white px-4">
-          <h1 className="text-2xl md:text-3xl font-black mb-4" style={{ fontFamily: 'Black Ops One, sans-serif' }}>TOUR NO ENCONTRADO</h1>
-          <Button onClick={() => navigate("/")} className="bg-white text-[#FF5404] hover:bg-[#071925] hover:text-white border-2 border-white text-sm" style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.1em' }}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            VOLVER AL INICIO
-          </Button>
+        <div className="text-center text-white px-4 max-w-md">
+          <h1 className="text-2xl md:text-3xl font-black mb-3 text-[#FF5404]" style={{ fontFamily: 'Black Ops One, sans-serif' }}>
+            ACTIVIDAD NO ENCONTRADA
+          </h1>
+          <p className="text-gray-300 text-sm mb-6" style={{ fontFamily: 'Barlow, sans-serif' }}>
+            Esta ruta ha sido actualizada o reubicada en nuestro catálogo internacional. Te sugerimos explorar la Ruta Nivel 2 Maria Parda u otros destinos disponibles.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={() => navigate("/tour/2")} className="bg-[#FF5404] hover:bg-[#E04903] text-white font-bold text-sm" style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.1em' }}>
+              VER RUTA NIVEL 2
+            </Button>
+            <Button onClick={() => navigate("/")} className="bg-white text-black hover:bg-gray-200 text-sm font-bold" style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.1em' }}>
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
+              TODAS LAS ACTIVIDADES
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -634,7 +646,7 @@ const handleWhatsAppHelp = () => {
                 </div>
                 <div className="hidden sm:flex items-baseline gap-1 md:gap-2">
                   <span className="text-[#FF5404] font-black text-base md:text-xl whitespace-nowrap" style={{ fontFamily: 'Teko, sans-serif' }}>
-                    {tour.price}
+                    {formatPrice(tour)}
                   </span>
                 </div>
               </div>
@@ -724,7 +736,7 @@ const handleWhatsAppHelp = () => {
                   {tour.individual}
                 </div>
                 <div className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform" style={{ fontFamily: 'Teko, sans-serif' }}>
-                  {tour.price}
+                  {formatPrice(tour)}
                 </div>
                 <div className="text-gray-300 text-[9px] md:text-xs" style={{ fontFamily: 'Barlow, sans-serif' }}>
                   
@@ -738,7 +750,7 @@ const handleWhatsAppHelp = () => {
                   {tour.pareja}
                 </div>
                 <div className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform" style={{ fontFamily: 'Teko, sans-serif' }}>
-                  {tour.price2}
+                  {tour.price2 && /[0-9]{2,}/.test(tour.price2) && !tour.price2.toLowerCase().includes("puesto") ? formatPrice(tour.price2) : tour.price2}
                 </div>
                 <div className="text-gray-300 text-[9px] md:text-xs" style={{ fontFamily: 'Barlow, sans-serif' }}>
                   

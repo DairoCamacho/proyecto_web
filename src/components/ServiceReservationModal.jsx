@@ -10,9 +10,11 @@ import {
   Minus,
   Check,
 } from "lucide-react";
-import { whatsappNumber, specialServices, tours } from "../data/mock";
+import { whatsappNumber, specialServices, tours, destinations } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 
 const ServiceReservationModal = ({ service, isOpen, onClose }) => {
+  const { currency, formatPrice, parseCOP } = useCurrency();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
 
@@ -57,13 +59,6 @@ const MAX_AGE = 18;
 
   const monthNames = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
   const dayNames = ["D", "L", "M", "X", "J", "V", "S"];
-
-  const parseCOP = (value) => {
-    const digits = String(value ?? "")
-      .replace(/\./g, "")
-      .replace(/[^\d]/g, "");
-    return parseInt(digits || "0", 10) || 0;
-  };
 
   // =========================
   // TOURS PERMITIDOS (Paso 4)
@@ -307,20 +302,25 @@ const MAX_AGE = 18;
         `👥 Cupos: ${seatsUsed}/${totalPeople}\n`
       : "";
 
+    const destObj = destinations.find(d => d.id === (service.destinationId || selectedTour?.destinationId));
+    const destName = destObj ? `${destObj.name} (${destObj.country})` : "Medellín (Colombia)";
+
     const message = encodeURIComponent(
-      `🔥 ¡RESERVA - 4 AVENTURAS COCORNÁ! 🔥\n\n` +
+      `🔥 ¡RESERVA - 4 AVENTURAS INTERNATIONAL! 🔥\n\n` +
+        `📍 DESTINO: ${destName}\n` +
         `🎯 COMBO TOTAL: "${comboName}"\n` +
+        `💵 MONEDA: ${currency}\n` +
         `📅 Fecha: ${dateStr}\n` +
         `👥 Adultos: ${adults}${childrenInfo}\n` +
         `👨‍👩‍👧‍👦 Total personas: ${totalPeople}\n\n` +
-        
-        `💰 Estimados:\n` +
-        `• ${service.name2}: ${baseTotal.toLocaleString("es-CO")}\n` +
-        `• ${extrasName2Text ? ` ${extrasName2Text}` : ""} ${totalPeople} pax: ${extrasTotal.toLocaleString("es-CO")}\n` +
-        `• RUTA (CUATRIMOTO): ${tourTotal.toLocaleString("es-CO")}\n` +
-        `• TOTAL FINAL: ${grandTotal.toLocaleString("es-CO")}\n\n` +
-        `📋 Por favor confirmar disponibilidad y precios finales.\n\n` +
-        `🌐 ¡Enviado desde la web de 4AVENTURAS COCORNÁ!`
+        (tourBlock ? `${tourBlock}\n` : "") +
+        `💰 Estimados (${currency}):\n` +
+        `• ${service.name2}: ${formatPrice(baseTotal)}\n` +
+        (extrasTotal > 0 ? `• ${extrasName2Text} ${totalPeople} pax: ${formatPrice(extrasTotal)}\n` : "") +
+        (tourTotal > 0 ? `• RUTA (CUATRIMOTO): ${formatPrice(tourTotal)}\n` : "") +
+        `• TOTAL FINAL: ${formatPrice(grandTotal)}\n\n` +
+        `📋 Por favor confirmar disponibilidad y cotización final.\n\n` +
+        `🌐 ¡Enviado desde 4 Aventuras International!`
     );
 
     window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
@@ -853,26 +853,26 @@ const MAX_AGE = 18;
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm text-white/70 offroad-text">
                     <span>{service.name2} {totalPeople} pax:</span>
-                    <span className="font-bold text-white offroad-text">{calculateBaseTotal().toLocaleString("es-CO")}</span>
+                    <span className="font-bold text-white offroad-text">{formatPrice(calculateBaseTotal())}</span>
                   </div>
 
                   <div className="flex justify-between text-sm text-white/70 offroad-text">
                   
                     <span>{extrasName2Text ? ` ${extrasName2Text}` : ""} {totalPeople} pax:</span>
-                    <span className="font-bold text-white offroad-text">{calculateExtrasTotal().toLocaleString("es-CO")}</span>
+                    <span className="font-bold text-white offroad-text">{formatPrice(calculateExtrasTotal())}</span>
                   </div>
 
                   <div className="flex justify-between text-sm text-white/70 offroad-text">
                     <span>RUTA (CUATRIMOTO):</span>
-                    <span className="font-bold text-white offroad-text">{calculateTourTotal().toLocaleString("es-CO")}</span>
+                    <span className="font-bold text-white offroad-text">{formatPrice(calculateTourTotal())}</span>
                   </div>
 
                   <div className="h-px bg-white/20 my-2"></div>
 
                   <div className="flex justify-between text-sm text-white/70 offroad-text">
-                    <span>TOTAL FINAL:</span>
+                    <span>TOTAL ESTIMADO ({currency}):</span>
                     <span className="text-2xl sm:text-3xl font-black text-white offroad-text">
-                      {calculateGrandTotal().toLocaleString("es-CO")}
+                      {formatPrice(calculateGrandTotal())}
                     </span>
                   </div>
                 </div>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { X, Calendar, ChevronLeft, ChevronRight, Users, Baby, MessageCircle, Plus, Minus, Check, Clock } from "lucide-react";
-import { specialServices, whatsappNumber } from "../data/mock";
+import { specialServices, whatsappNumber, destinations } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 
 const CustomPlanModal = ({ tour, isOpen, onClose }) => {
+  const { currency, formatPrice, parseCOP } = useCurrency();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
   const [adults, setAdults] = useState(1);
@@ -45,56 +47,41 @@ const CustomPlanModal = ({ tour, isOpen, onClose }) => {
   };
 const calculateTotalPrice = () => {
     // Precio base por moto individual (1 persona)
-    const individualPrice = parseFloat(tour.price.replace(/[^0-9]/g, ''));
+    const individualPrice = parseCOP(tour?.price);
     // Precio por moto de pareja (2 personas)
-    const couplePrice = parseFloat(tour.price2.replace(/[^0-9]/g, ''));
+    const couplePrice = parseCOP(tour?.price2) || individualPrice;
     
     const total = (individualMotos * individualPrice) + (coupleMotos * couplePrice);
+    return formatPrice(total);
+  };
+  const MIN_AGE = 12;
+  const MAX_AGE = 18;
+  const calculateServicesTotal = () => {
+    if (selectedServices.length === 0) return 0;
     
-    return total.toLocaleString('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
+    return selectedServices.reduce((total, serviceId) => {
+      const service = specialServices.find(s => s.id === serviceId);
+      if (service && service.individualPrice) {
+        const pricePerPerson = parseCOP(service.individualPrice);
+        return total + (pricePerPerson * totalPeople);
+      }
+      return total;
+    }, 0);
   };
- const MIN_AGE = 12;
-const MAX_AGE = 18;
-const calculateServicesTotal = () => {
-  if (selectedServices.length === 0) return 0;
-  
-  return selectedServices.reduce((total, serviceId) => {
-    const service = specialServices.find(s => s.id === serviceId);
-    if (service && service.individualPrice) {
-      // Extraer el número del precio y multiplicar por personas
-      const pricePerPerson = parseFloat(service.individualPrice.replace(/[^0-9]/g, ''));
-      return total + (pricePerPerson * totalPeople);
-    }
-    return total;
-  }, 0);
-};
 
-const calculateGrandTotal = () => {
-  const individualPrice = parseFloat(tour.price.replace(/[^0-9]/g, ''));
-  const couplePrice = parseFloat(tour.price2.replace(/[^0-9]/g, ''));
-  const motosTotal = (individualMotos * individualPrice) + (coupleMotos * couplePrice);
-  
-
-  const servicesTotal = calculateServicesTotal();
-  
-  const grandTotal = motosTotal + servicesTotal;
-  
-  return {
-    motosTotal,
-    servicesTotal,
-    grandTotal: grandTotal.toLocaleString('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    })
+  const calculateGrandTotal = () => {
+    const individualPrice = parseCOP(tour?.price);
+    const couplePrice = parseCOP(tour?.price2) || individualPrice;
+    const motosTotal = (individualMotos * individualPrice) + (coupleMotos * couplePrice);
+    const servicesTotal = calculateServicesTotal();
+    const grandTotal = motosTotal + servicesTotal;
+    
+    return {
+      motosTotal,
+      servicesTotal,
+      grandTotal: formatPrice(grandTotal)
+    };
   };
-};
 
 
   const getDaysInMonth = (date) => {
@@ -186,9 +173,9 @@ const calculateGrandTotal = () => {
     const serviceNames = selectedServices.map(id => {
       const service = specialServices.find(s => s.id === id);
       if (service) {
-        const pricePerPerson = parseFloat(service.individualPrice.replace(/[^0-9]/g, ''));
+        const pricePerPerson = parseCOP(service.individualPrice);
         const totalServicePrice = pricePerPerson * totalPeople;
-        return `   • ${service.name}\n     ${service.individualPrice} x ${totalPeople} personas = ${totalServicePrice.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+        return `   • ${service.name}\n     ${formatPrice(service.individualPrice)} x ${totalPeople} personas = ${formatPrice(totalServicePrice)}`;
       }
       return '';
     }).join('\n');
@@ -197,23 +184,28 @@ const calculateGrandTotal = () => {
 
   const { motosTotal, servicesTotal, grandTotal } = calculateGrandTotal();
   
-  let priceBreakdown = `\n\n💰 DESGLOSE DE PRECIOS:\n`;
-  priceBreakdown += `   • Tour (${totalMotos} motos): ${motosTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+  let priceBreakdown = `\n\n💰 DESGLOSE DE PRECIOS (${currency}):\n`;
+  priceBreakdown += `   • Tour (${totalMotos} plazas/motos): ${formatPrice(motosTotal)}`;
   
   if (servicesTotal > 0) {
-    priceBreakdown += `\n   • Servicios adicionales (${totalPeople} personas): ${servicesTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+    priceBreakdown += `\n   • Servicios adicionales (${totalPeople} personas): ${formatPrice(servicesTotal)}`;
   }
   
   priceBreakdown += `\n\n   🔥 TOTAL: ${grandTotal}`;
 
+  const destObj = destinations.find(d => d.id === tour.destinationId);
+  const destName = destObj ? `${destObj.name} (${destObj.country})` : "Medellín (Colombia)";
+
   const message = encodeURIComponent(
-    `🔥 ¡PLAN PERSONALIZADO - 4 AVENTURAS COCORNÁ! 🔥\n\n` +
-    `🏍️ TOUR: "${tour.name}"\n\n` +
+    `🔥 ¡PLAN PERSONALIZADO - 4 AVENTURAS INTERNATIONAL! 🔥\n\n` +
+    `📍 DESTINO: ${destName}\n` +
+    `🏍️ ACTIVIDAD / TOUR: "${tour.name}"\n` +
+    `💵 MONEDA: ${currency}\n\n` +
     `📅 Fecha: ${dateStr}\n` +
     `👥 Adultos: ${adults}${childrenInfo}\n` +
     `👨‍👩‍👧‍👦 Total personas: ${totalPeople}${motosInfo}${servicesInfo}${priceBreakdown}\n\n` +
-    `📋 Por favor confirmar disponibilidad y precios finales.\n\n` +
-    `🌐 ¡Enviado desde la web de 4AVENTURAS COCORNÁ!`
+    `📋 Por favor confirmar disponibilidad y cotización final.\n\n` +
+    `🌐 ¡Enviado desde 4 Aventuras International!`
   );
   
   window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
@@ -810,14 +802,14 @@ const calculateGrandTotal = () => {
               <div className="p-4 sm:p-6 bg-[#FF5404]/20 rounded-lg border-2 border-[#E52922]">
   <div className="space-y-2">
     <div className="flex justify-between text-sm text-white/70 offroad-text">
-      <span>TOUR ({totalMotos} motos):</span>
-      <span>{calculateGrandTotal().motosTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}</span>
+      <span>TOUR ({totalMotos} plazas/motos):</span>
+      <span>{formatPrice(calculateGrandTotal().motosTotal)}</span>
     </div>
     
     {calculateServicesTotal() > 0 && (
       <div className="flex justify-between text-sm text-white/70 offroad-text">
         <span>SERVICIOS EXTRAS {totalPeople} pax:</span>
-        <span>{calculateServicesTotal().toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}</span>
+        <span>{formatPrice(calculateServicesTotal())}</span>
       </div>
     )}
     

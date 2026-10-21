@@ -28,12 +28,12 @@ const ContactSection = () => {
     
     // Create WhatsApp message
     const whatsappMessage = encodeURIComponent(
-      `🔥 NUEVO CONTACTO - 4 AVENTURAS COCORNÁ 🔥\n\n` +
+      `🔥 NUEVO CONTACTO - 4 AVENTURAS INTERNATIONAL 🔥\n\n` +
       `👤 Nombre: ${formData.name}\n` +
       `📧 Email: ${formData.email}\n` +
       `📱 Teléfono: ${formData.phone}\n\n` +
       `💬 Mensaje:\n${formData.message}\n\n` +
-      `¡Enviado desde la web de 4AVENTURAS COCORNÁ!`
+      `¡Enviado desde 4 Aventuras International!`
     );
 
     // Open WhatsApp
@@ -55,7 +55,7 @@ const ContactSection = () => {
   };
 
   const handleDirectWhatsApp = () => {
-    const message = encodeURIComponent("¡Hola! Me gustaría obtener más información sobre sus tours de cuatrimotos.");
+    const message = encodeURIComponent("¡Hola! Me gustaría obtener más información sobre sus actividades y tours internacionales.");
     window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
   };
 

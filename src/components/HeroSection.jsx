@@ -92,10 +92,10 @@ const HeroSection = () => {
 
   const handleWhatsAppClick = () => {
     const message = encodeURIComponent(
-      `🔥 ¡Hola! - 4 AVENTURAS COCORNÁ 🔥 \n\n` +
-      `👤 Estoy interesado en realizar un Tour \n` +
-      `📧 Me podrían regalar información por favor \n` +
-      `¡Enviado desde la web de 4AVENTURAS COCORNÁ! \n`);
+      `🔥 ¡Hola! - 4 AVENTURAS INTERNATIONAL 🔥 \n\n` +
+      `👤 Estoy interesado en realizar una actividad de aventura \n` +
+      `📧 Me podrían regalar información sobre sus destinos por favor \n` +
+      `¡Enviado desde 4 Aventuras International! \n`);
     window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
   };
 
@@ -252,8 +252,8 @@ const HeroSection = () => {
           <div className="mb-6 md:mb-8 inline-block">
             <div className="glass-overlay px-4 py-2 md:px-6 md:py-3 rounded-full border-2 border-[#071925]/100">
               <span className="text-[#FFF] font-black text-xs md:text-sm tracking-wider flex items-center justify-center" style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.15em' }}>
-                <span className="hidden sm:inline">4 AVENTURAS COCORNÁ</span>
-                <span className="sm:hidden">4 AVENTURAS COCORNA</span>
+                <span className="hidden sm:inline">4 AVENTURAS INTERNATIONAL</span>
+                <span className="sm:hidden">4 AVENTURAS INTERNATIONAL</span>
               </span>
             </div>
           </div>
@@ -261,16 +261,16 @@ const HeroSection = () => {
           {/* Title */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black mb-4 md:mb-6 leading-tight" style={{ fontFamily: 'Black Ops One, sans-serif' }}>
             <span className="block text-white drop-shadow-2xl" style={{ textShadow: '4px 4px 8px rgba(0,0,0,0.9)' }}>
-              CUATRIMOTOS
+              AVENTURAS
             </span>
-            <span className="block text-[#FFFF] border-white/30 text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mt-2" style={{ textShadow: '0 0 30px rgba(0, 0, 0, 0.8), 4px 4px 8px rgba(0,0,0,0.9)' }}>
-              COCORNÁ
+            <span className="block text-[#FF5404] border-white/30 text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mt-2" style={{ textShadow: '0 0 30px rgba(255, 84, 4, 0.6), 4px 4px 8px rgba(0,0,0,0.9)' }}>
+              INTERNATIONAL
             </span>
           </h1>
           
           {/* Description */}
           <p className="text-sm sm:text-base md:text-lg lg:text-xl mb-8 md:mb-10 max-w-3xl mx-auto font-semibold text-gray-300 drop-shadow-lg px-4 leading-relaxed" style={{ fontFamily: 'Barlow, sans-serif', lineHeight: '1.6' }}>
-            ¡Cuatrimotos y rios cristalinos, la combinacion perfecta para una aventura inolvidable en Cocorná!
+            Cuatrimotos, Parapente y Kayak en los destinos más increíbles: Medellín, Cartagena, México y España. ¡La adrenalina te espera!
           </p>
 
           {/* CTA Buttons */}

@@ -56,6 +56,7 @@ import {
   
 } from "lucide-react";
 import { specialServices, whatsappNumber } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 
 // Mapeo de nombres de iconos a componentes
 const iconMap = {
@@ -97,6 +98,7 @@ const iconMap = {
 const ServiceDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { currency, formatPrice } = useCurrency();
   const [service, setService] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [scrollY, setScrollY] = useState(0);
@@ -668,7 +670,7 @@ const ServiceDetail = () => {
                     className="text-[#FF5404] font-black text-base md:text-xl whitespace-nowrap"
                     style={{ fontFamily: "Teko, sans-serif" }}
                   >
-                    {service.price}
+                    {formatPrice(service.price)}
                   </span>
                 </div>
               </div>
@@ -797,7 +799,7 @@ const ServiceDetail = () => {
                   className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform"
                   style={{ fontFamily: "Teko, sans-serif" }}
                 >
-                  {service.price}
+                  {formatPrice(service.price)}
                 </div>
                 <div
                   className="text-gray-300 text-[9px] md:text-xs"
@@ -822,7 +824,7 @@ const ServiceDetail = () => {
                   className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform"
                   style={{ fontFamily: "Teko, sans-serif" }}
                 >
-                  {service.price2}
+                  {service.price2 && /[0-9]{2,}/.test(service.price2) ? formatPrice(service.price2) : service.price2}
                 </div>
                 <div
                   className="text-gray-300 text-[9px] md:text-xs"

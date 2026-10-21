@@ -1,19 +1,43 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Clock, Users, Zap, MessageCircle, Eye, Flame, ShieldAlert, Target, Sandwich } from "lucide-react";
-import { tours } from "../data/mock";
+import {
+  Clock,
+  Users,
+  MessageCircle,
+  Eye,
+  Flame,
+  Search,
+  MapPin,
+  X,
+  RotateCcw,
+  Sparkles,
+  Compass
+} from "lucide-react";
+import { tours, destinations } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 import CustomPlanModal from "./CustomPlanModal";
 import ModalBuggy from "./ModalBuggy";
 
-const ToursSection = () => {
+const categories = [
+  { id: "all", label: "Todas las actividades", emoji: "⚡" },
+  { id: "cuatrimoto", label: "Cuatrimotos", emoji: "🏍️" },
+  { id: "parapente", label: "Parapente / Vuelo", emoji: "🪂" },
+  { id: "kayak", label: "Kayak & Acuáticos", emoji: "🚣" }
+];
+
+const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
   const navigate = useNavigate();
+  const { currency, formatPrice } = useCurrency();
+
   const [selectedTour, setSelectedTour] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBuggyModalOpen, setIsBuggyModalOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleReservation = (tour) => {
     setSelectedTour(tour);
@@ -30,309 +54,450 @@ const ToursSection = () => {
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
-      case "Fácil": return "bg-green-600 hover:bg-green-700";
-      case "Intermedio": return "bg-yellow-500 hover:bg-yellow-600";
-      case "Avanzado": return "bg-[#FF4500] hover:bg-[#E52B00]";
-      case "Extremo": return "bg-[#E10000] hover:bg-[#A40000]";
-      default: return "bg-gray-600 hover:bg-gray-700";
+      case "Fácil":
+        return "bg-green-600 hover:bg-green-700";
+      case "Intermedio":
+        return "bg-yellow-500 hover:bg-yellow-600";
+      case "Avanzado":
+        return "bg-[#FF4500] hover:bg-[#E52B00]";
+      case "Extremo":
+        return "bg-[#E10000] hover:bg-[#A40000]";
+      default:
+        return "bg-gray-600 hover:bg-gray-700";
     }
   };
 
-  // Variantes optimizadas sin parpadeo
+  const getDestinationName = (destId) => {
+    const d = destinations.find((item) => item.id === destId);
+    return d ? d.name : destId;
+  };
+
+  const getDestinationFlag = (destId) => {
+    switch (destId) {
+      case "medellin":
+      case "cartagena":
+        return "🇨🇴";
+      case "mexico":
+        return "🇲🇽";
+      case "espana":
+        return "🇪🇸";
+      default:
+        return "🌍";
+    }
+  };
+
+  // Filtrado reactivo estilo GetYourGuide
+  const filteredTours = useMemo(() => {
+    return tours.filter((tour) => {
+      // Filtro de destino
+      const matchesDest =
+        !selectedDestination ||
+        selectedDestination === "all" ||
+        tour.destinationId === selectedDestination;
+
+      // Filtro de categoría
+      const matchesCat =
+        selectedCategory === "all" || tour.category === selectedCategory;
+
+      // Filtro de búsqueda
+      const q = searchQuery.trim().toLowerCase();
+      const destName = getDestinationName(tour.destinationId).toLowerCase();
+      const matchesSearch =
+        !q ||
+        tour.name.toLowerCase().includes(q) ||
+        tour.shortDescription.toLowerCase().includes(q) ||
+        destName.includes(q) ||
+        (tour.category && tour.category.toLowerCase().includes(q));
+
+      return matchesDest && matchesCat && matchesSearch;
+    });
+  }, [selectedDestination, selectedCategory, searchQuery]);
+
+  const resetFilters = () => {
+    setSelectedCategory("all");
+    setSearchQuery("");
+    if (onSelectDestination) onSelectDestination("all");
+  };
+
+  const renderPrice2 = (tour) => {
+    if (!tour.price2) return null;
+    const isNumeric =
+      /[0-9]{2,}/.test(tour.price2) &&
+      !tour.price2.toLowerCase().includes("puesto");
+    if (isNumeric) {
+      return formatPrice(tour.price2);
+    }
+    return tour.price2;
+  };
+
+  // Variantes optimizadas para framer-motion
   const cardVariants = {
-    hidden: { 
-      opacity: 0, 
-      y: 80,
-      scale: 0.9
-    },
+    hidden: { opacity: 0, y: 50, scale: 0.95 },
     visible: (index) => ({
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        delay: index * 0.1,
-        duration: 0.5,
+        delay: index * 0.08,
+        duration: 0.4,
         ease: [0.25, 0.46, 0.45, 0.94]
       }
     })
   };
 
   const titleVariants = {
-    hidden: { opacity: 0, y: -60 },
+    hidden: { opacity: 0, y: -40 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
+      transition: { duration: 0.5, ease: "easeOut" }
     }
-  };
-
-  const featureVariants = {
-    hidden: { opacity: 0, x: -30 },
-    visible: (index) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: index * 0.05,
-        duration: 0.4,
-        ease: "easeOut"
-      }
-    })
   };
 
   return (
     <>
       <section
         id="tours"
-        className="py-16 md:py-24 relative overflow-hidden"
+        className="py-16 md:py-24 relative overflow-hidden bg-black/90"
         style={{
-          backgroundImage: 'url(https://res.cloudinary.com/duc41ldh9/image/upload/v1760074181/melcocho2_lm5mrx.jpg)',
+          backgroundImage:
+            "linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.95)), url(https://res.cloudinary.com/duc41ldh9/image/upload/v1760074181/melcocho2_lm5mrx.jpg)",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          backgroundRepeat: "no-repeat"
+          backgroundAttachment: "fixed"
         }}
       >
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Teko:wght@700&family=Barlow:wght@500;600;700&display=swap');
 
-          @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-15px); }
-          }
-
-          .animate-float-slow {
-            animation: floatSlow 4s ease-in-out infinite;
-          }
-
-          .metallic-card {
-            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
-            border: 2px solid #FF4500;
-            transition: all 0.3s ease;
-          }
-          
           .tour-card {
-            background: transparent;
-            border: 2px solid #071925;
-            transition: all 0.3s ease;
+            background: rgba(18, 18, 22, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.35s ease;
           }
           
-          .border-card:hover {
-            border-color: #E10000;
-            box-shadow: 0 4px 20px rgba(255, 69, 0, 0.2);
-            transform: translateY(-4px);
+          .tour-card:hover {
+            border-color: #FF5404;
+            box-shadow: 0 10px 30px rgba(255, 84, 4, 0.25);
+            transform: translateY(-6px);
           }
 
-          .metallic-card:hover {
-            border-color: #E10000;
-            box-shadow: 0 4px 20px rgba(255, 69, 0, 0.2);
-            transform: translateY(-4px);
+          .category-chip {
+            transition: all 0.25s ease;
           }
 
-          .glass-overlay {
-            background: rgba(0, 0, 0, 0.29);
-            backdrop-filter: blur(8px);
+          .category-chip.active {
+            background: #FF5404;
+            color: #ffffff;
+            border-color: #FF5404;
+            box-shadow: 0 4px 14px rgba(255, 84, 4, 0.4);
           }
         `}</style>
 
-        <div className="absolute inset-0 bg-black/50 z-0"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black z-0"></div>
-
-        <div className="hidden md:flex absolute inset-0 justify-between items-center overflow-hidden z-0 pointer-events-none">
-          <Flame className="w-20 h-20 md:w-24 md:h-24 text-[#FF4500] opacity-20 animate-float-slow ml-8 md:ml-12" />
-          <Flame className="w-20 h-20 md:w-24 md:h-24 text-[#E10000] opacity-20 animate-float-slow mr-8 md:mr-12" style={{ animationDelay: "2s" }} />
-        </div>
-
         <div className="container mx-auto px-4 md:px-6 relative z-10">
-          {/* Título - Sin parpadeo */}
+          {/* Header */}
           <motion.div
-            className="text-center mb-10 md:mb-14"
+            className="text-center mb-8 md:mb-12"
             initial="hidden"
             whileInView="visible"
-            viewport={{ 
-              once: false,
-              amount: 0.8,        // 🔥 Alto threshold
-              margin: "100px 0px" // 🔥 Margen superior e inferior
-            }}
+            viewport={{ once: true }}
             variants={titleVariants}
           >
-            <motion.h1
-              className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-white mb-2 md:mb-3 drop-shadow-2xl leading-tight"
+            <div className="inline-flex items-center space-x-2 bg-[#FF5404]/10 border border-[#FF5404]/30 px-3.5 py-1.5 rounded-full mb-3 text-xs md:text-sm text-[#FF5404] font-bold" style={{ fontFamily: "Barlow, sans-serif" }}>
+              <Compass className="w-4 h-4 text-[#FF5404]" />
+              <span>CATÁLOGO DE EXPERIENCIAS INTERNACIONALES</span>
+            </div>
+
+            <h1
+              className="text-4xl sm:text-5xl md:text-6xl font-black text-white mb-3 drop-shadow-2xl leading-tight"
               style={{ fontFamily: "Black Ops One, sans-serif" }}
             >
-              TOURS
-            </motion.h1>
-            <motion.p
-              className="text-base md:text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto font-semibold"
+              ACTIVIDADES & <span className="text-[#FF5404]">TOURS</span>
+            </h1>
+
+            <p
+              className="text-base md:text-lg text-gray-300 max-w-2xl mx-auto font-semibold"
               style={{ fontFamily: "Barlow, sans-serif" }}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: false }}
-              transition={{ delay: 0.2, duration: 0.5 }}
             >
-              Lodo. Furia. Adrenalina. Vive la experiencia off-road definitiva.
-            </motion.p>
+              Descubre experiencias extremas con guías certificados y precios claros en {currency}.
+            </p>
           </motion.div>
 
-          {/* Cards - SOLUCIÓN DEFINITIVA AL PARPADEO */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 lg:gap-7 max-w-5xl mx-auto">
-            {tours.map((tour, index) => (
-              <motion.div
-                key={tour.id}
-                custom={index}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ 
-                  once: false,
-                  amount: 0.3,          // 🔥 Threshold bajo
-                  margin: "200px 0px"   // 🔥 CLAVE: Gran margen arriba y abajo
-                }}
-                variants={cardVariants}
-                whileHover={{ 
-                  scale: 1.03,
-                  transition: { duration: 0.3 }
-                }}
+          {/* Controls: Search Bar & City Filters (GetYourGuide style) */}
+          <div className="max-w-5xl mx-auto mb-8 space-y-4">
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Busca por actividad, ciudad o experiencia (ej. Kayak, Cuatrimoto, Cartagena)..."
+                className="w-full pl-12 pr-10 py-3.5 bg-black/60 border border-white/20 rounded-xl text-white placeholder-gray-400 text-sm md:text-base focus:outline-none focus:border-[#FF5404] focus:ring-2 focus:ring-[#FF5404]/30 backdrop-blur-md transition-all"
+                style={{ fontFamily: "Barlow, sans-serif" }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* City Selector Pills */}
+            <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+              <span className="text-xs uppercase text-gray-400 font-bold whitespace-nowrap mr-1" style={{ fontFamily: "Barlow, sans-serif" }}>
+                Destinos:
+              </span>
+              <button
+                type="button"
+                onClick={() => onSelectDestination && onSelectDestination("all")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
+                  !selectedDestination || selectedDestination === "all"
+                    ? "bg-white text-black border-white shadow"
+                    : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10"
+                }`}
+                style={{ fontFamily: "Barlow, sans-serif" }}
               >
-                <Card className="group tour-card overflow-hidden h-full">
-                  <CardHeader className="p-0 relative">
-                    <motion.div 
-                      className="h-48 md:h-52 overflow-hidden relative"
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.4 }}
-                    >
-                      <img
-                        src={tour.image}
-                        alt={tour.name}
-                        className="w-full h-   object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
-                      <Badge
-                        className={`absolute top-3 right-3 md:top-3 md:right-3 ${getDifficultyColor(
-                          tour.difficulty
-                        )} text-white font-black px-2.5 md:px-3 py-1 md:py-1.5 text-xs border border-white/30`}
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
-                      >
-                        <Flame className="inline w-3 h-3 mr-1" />
-                        {tour.difficulty.toUpperCase()}
-                      </Badge>
-                      <h3
-                        className="absolute bottom-3 left-3 md:bottom-4 md:left-4 text-2xl md:text-2xl lg:text-3xl font-black text-white"
-                        style={{ fontFamily: "Black Ops One, sans-serif", textShadow: '2px 2px 8px rgba(0,0,0,0.8)' }}
-                      >
-                        {tour.name}
-                      </h3>
-                    </motion.div>
-                  </CardHeader>
+                🌍 Todos
+              </button>
+              {destinations.map((dest) => {
+                const isActive = selectedDestination === dest.id;
+                return (
+                  <button
+                    key={dest.id}
+                    type="button"
+                    onClick={() => onSelectDestination && onSelectDestination(dest.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border flex items-center space-x-1.5 ${
+                      isActive
+                        ? "bg-[#FF5404] text-white border-[#FF5404] shadow-md shadow-[#FF5404]/30"
+                        : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white"
+                    }`}
+                    style={{ fontFamily: "Barlow, sans-serif" }}
+                  >
+                    <span>{getDestinationFlag(dest.id)}</span>
+                    <span>{dest.name}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-                  <CardContent className="p-4 md:p-5">
-                    <motion.p
-                      className="text-sm md:text-sm text-gray-300 mb-4 md:mb-5 font-medium leading-relaxed"
-                      style={{ fontFamily: "Barlow, sans-serif" }}
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: false, margin: "100px 0px" }}
-                      transition={{ delay: 0.1, duration: 0.4 }}
-                    >
-                      {tour.shortDescription}
-                    </motion.p>
-                    
-                    <ul className="space-y-1.5 mb-4 md:mb-5">
-                      {tour.features.map((feature, i) => (
-                        <motion.li
-                          key={i}
-                          custom={i}
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{ 
-                            once: false,
-                            margin: "150px 0px"  // 🔥 Margen grande
-                          }}
-                          variants={featureVariants}
-                          className="flex items-center gap-2 text-xs md:text-sm text-gray-200 bg-[#FF4500]/10 border-l-4 border-[#FF4500] p-2 hover:translate-x-1 transition-all"
+            {/* Activity Category Chips */}
+            <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
+              <span className="text-xs uppercase text-gray-400 font-bold whitespace-nowrap mr-1" style={{ fontFamily: "Barlow, sans-serif" }}>
+                Tipo:
+              </span>
+              {categories.map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`category-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border flex items-center space-x-1.5 ${
+                      isActive
+                        ? "active"
+                        : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white"
+                    }`}
+                    style={{ fontFamily: "Barlow, sans-serif" }}
+                  >
+                    <span>{cat.emoji}</span>
+                    <span>{cat.label}</span>
+                  </button>
+                );
+              })}
+
+              {(selectedCategory !== "all" ||
+                (selectedDestination && selectedDestination !== "all") ||
+                searchQuery) && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-3 py-1.5 rounded-full text-xs font-bold text-gray-400 hover:text-[#FF5404] flex items-center space-x-1 transition-colors"
+                  style={{ fontFamily: "Barlow, sans-serif" }}
+                  title="Restablecer filtros"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Limpiar</span>
+                </button>
+              )}
+            </div>
+
+            {/* Results count banner */}
+            <div className="flex items-center justify-between text-xs text-gray-400 pt-1" style={{ fontFamily: "Barlow, sans-serif" }}>
+              <span>
+                Mostrando <strong className="text-white">{filteredTours.length}</strong> de {tours.length} actividades disponibles
+                {selectedDestination && selectedDestination !== "all" && (
+                  <> en <strong className="text-[#FF5404]">{getDestinationName(selectedDestination)}</strong></>
+                )}
+              </span>
+              <span className="font-semibold text-gray-300">
+                Precios mostrados en: <strong className="text-[#FF5404]">{currency}</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Cards Grid */}
+          {filteredTours.length === 0 ? (
+            <div className="text-center py-16 bg-white/5 border border-white/10 rounded-2xl max-w-xl mx-auto p-8 backdrop-blur-md">
+              <Sparkles className="w-12 h-12 text-[#FF5404] mx-auto mb-3 opacity-80" />
+              <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "Black Ops One, sans-serif" }}>
+                NO SE ENCONTRARON ACTIVIDADES
+              </h3>
+              <p className="text-sm text-gray-300 mb-6 font-medium" style={{ fontFamily: "Barlow, sans-serif" }}>
+                No hay resultados para los filtros seleccionados. Intenta cambiar de ciudad, categoría o limpiar la búsqueda.
+              </p>
+              <Button
+                onClick={resetFilters}
+                className="bg-[#FF5404] hover:bg-[#E04903] text-white font-bold px-6 py-2 rounded-xl text-sm"
+                style={{ fontFamily: "Barlow, sans-serif" }}
+              >
+                Ver todas las experiencias
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {filteredTours.map((tour, index) => (
+                <motion.div
+                  key={tour.id}
+                  custom={index}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  variants={cardVariants}
+                >
+                  <Card className="tour-card overflow-hidden h-full flex flex-col justify-between rounded-2xl">
+                    <CardHeader className="p-0 relative">
+                      <div className="h-52 overflow-hidden relative group">
+                        <img
+                          src={tour.image}
+                          alt={tour.name}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+
+                        {/* Destination Badge Top-Left */}
+                        <div className="absolute top-3 left-3 flex items-center space-x-1 bg-black/70 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-xs text-white font-bold" style={{ fontFamily: "Barlow, sans-serif" }}>
+                          <span>{getDestinationFlag(tour.destinationId)}</span>
+                          <span>{getDestinationName(tour.destinationId)}</span>
+                        </div>
+
+                        {/* Difficulty Badge Top-Right */}
+                        <Badge
+                          className={`absolute top-3 right-3 ${getDifficultyColor(
+                            tour.difficulty
+                          )} text-white font-black px-2.5 py-1 text-xs border border-white/30`}
+                          style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.08em" }}
                         >
-                          <span className="font-medium" style={{ fontFamily: "Barlow, sans-serif" }}>
-                            {typeof feature === 'string' ? feature : feature.text}
+                          <Flame className="inline w-3 h-3 mr-1" />
+                          {tour.difficulty.toUpperCase()}
+                        </Badge>
+
+                        {/* Title Over Image */}
+                        <h3
+                          className="absolute bottom-3 left-3 right-3 text-xl sm:text-2xl font-black text-white leading-tight drop-shadow-lg"
+                          style={{ fontFamily: "Black Ops One, sans-serif" }}
+                        >
+                          {tour.name}
+                        </h3>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        {/* Meta info: Duration & Capacity */}
+                        <div className="flex items-center justify-between text-xs text-gray-300 font-semibold mb-3 border-b border-white/10 pb-2.5" style={{ fontFamily: "Barlow, sans-serif" }}>
+                          <span className="flex items-center space-x-1">
+                            <Clock className="w-3.5 h-3.5 text-[#FF5404]" />
+                            <span>{tour.duration}</span>
                           </span>
-                        </motion.li>
-                      ))}
-                    </ul>
+                          <span className="flex items-center space-x-1">
+                            <Users className="w-3.5 h-3.5 text-gray-400" />
+                            <span>{tour.capacidad}</span>
+                          </span>
+                        </div>
 
-                    <motion.div 
-                      className="grid grid-cols-2 gap-2 md:gap-3"
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: false, margin: "100px 0px" }}
-                      transition={{ delay: 0.2, duration: 0.4 }}
-                    >
-                      <motion.div 
-                        className="p-2.5 md:p-3 text-center tour-card rounded-lg border-card glass-overlay"
-                        whileHover={{ scale: 1.05, borderColor: "#FF5404" }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="text-xs text-[#FF4500] font-bold uppercase mb-0.5">
-                          {tour.individual}
-                        </div>
-                        <div
-                          className="text-2xl md:text-2xl text-white font-black"
-                          style={{ fontFamily: "Teko, sans-serif" }}
+                        <p
+                          className="text-xs sm:text-sm text-gray-300 mb-4 line-clamp-3 leading-relaxed font-medium"
+                          style={{ fontFamily: "Barlow, sans-serif" }}
                         >
-                          {tour.price}
-                        </div>
-                      </motion.div>
-                      <motion.div 
-                        className="p-2.5 md:p-3 text-center tour-card rounded-lg border-card glass-overlay"
-                        whileHover={{ scale: 1.05, borderColor: "#E10000" }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="text-xs text-[#E10000] font-bold uppercase mb-0.5">
-                          {tour.pareja}
-                        </div>
-                        <div
-                          className="text-2xl md:text-2xl text-white font-black"
-                          style={{ fontFamily: "Teko, sans-serif" }}
-                        >
-                          {tour.price2}
-                        </div>
-                      </motion.div>
-                    </motion.div>
-                  </CardContent>
+                          {tour.shortDescription}
+                        </p>
 
-                  <CardFooter className="p-3 md:p-4 flex flex-col sm:flex-row gap-2 glass-overlay border-t border-[#FF4500]/20">
-                    <motion.div 
-                      className="w-full sm:w-1/2"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
+                        {/* Key Features */}
+                        <ul className="space-y-1.5 mb-4">
+                          {tour.features.slice(0, 3).map((feature, i) => (
+                            <li
+                              key={i}
+                              className="flex items-center gap-2 text-xs text-gray-200 bg-white/5 border-l-2 border-[#FF5404] px-2 py-1 rounded-r"
+                              style={{ fontFamily: "Barlow, sans-serif" }}
+                            >
+                              <span>{typeof feature === "string" ? feature : feature.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Pricing block with Currency Context */}
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                        <div className="p-2.5 text-center bg-black/40 rounded-xl border border-white/10">
+                          <div className="text-[10px] text-[#FF5404] font-bold uppercase tracking-wider mb-0.5" style={{ fontFamily: "Barlow, sans-serif" }}>
+                            {tour.individual || "Individual"}
+                          </div>
+                          <div
+                            className="text-xl md:text-2xl text-white font-black leading-none"
+                            style={{ fontFamily: "Teko, sans-serif" }}
+                          >
+                            {formatPrice(tour)}
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 text-center bg-black/40 rounded-xl border border-white/10">
+                          <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5" style={{ fontFamily: "Barlow, sans-serif" }}>
+                            {tour.pareja || "Pareja / Plus"}
+                          </div>
+                          <div
+                            className="text-xl md:text-2xl text-white font-black leading-none"
+                            style={{ fontFamily: "Teko, sans-serif" }}
+                          >
+                            {renderPrice2(tour)}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+
+                    <CardFooter className="p-4 pt-0 grid grid-cols-2 gap-2">
                       <Button
                         onClick={() => viewTourDetail(tour.id)}
-                        className="w-full bg-transparent hover:bg-transparent hover:border-[#FF5404] hover:text-[#FF5404] text-white font-black py-3 md:py-4 text-xs md:text-sm transition-all duration-300 flex items-center justify-center gap-2 border-2 border-white/30"
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
+                        className="w-full bg-white/5 hover:bg-white/15 text-white font-bold py-2.5 text-xs rounded-xl border border-white/20 flex items-center justify-center gap-1.5 transition-colors"
+                        style={{ fontFamily: "Barlow, sans-serif" }}
                       >
-                        <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" /> VER DETALLES
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Detalles</span>
                       </Button>
-                    </motion.div>
-                    <motion.div 
-                      className="w-full sm:w-1/2"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
+
                       <Button
                         onClick={() => handleReservation(tour)}
-                        className="w-full bg-transparent hover:bg-transparent hover:border-[#19DB07] hover:text-[#19DB07] text-white font-black py-3 md:py-4 text-xs md:text-sm transition-all duration-300 flex items-center justify-center gap-2 border-2 border-white/30"
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
+                        className="w-full bg-[#FF5404] hover:bg-[#E04903] text-white font-bold py-2.5 text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-[#FF5404]/30 transition-all"
+                        style={{ fontFamily: "Barlow, sans-serif" }}
                       >
-                        <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4" /> RESERVAR
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>Cotizar</span>
                       </Button>
-                    </motion.div>
-                  </CardFooter>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+                    </CardFooter>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
+      {/* Reservation Modals */}
       {selectedTour && (
         <CustomPlanModal
           tour={selectedTour}
@@ -347,7 +512,7 @@ const ToursSection = () => {
           onClose={() => setIsBuggyModalOpen(false)}
         />
       )}
-    </> 
+    </>
   );
 };
 

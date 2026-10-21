@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { specialServices, whatsappNumber } from "../data/mock";
+import { specialServices, whatsappNumber, destinations } from "../data/mock";
+import { useCurrency } from "../context/CurrencyContext";
 import { X, Calendar, ChevronLeft, ChevronRight, Users, Baby, MessageCircle, Plus, Minus, Check, Clock } from "lucide-react";
 
 
 const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" }, isOpen, onClose }) => {
+  const { currency, formatPrice, parseCOP } = useCurrency();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
   const [adults, setAdults] = useState(1);
@@ -19,15 +21,9 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
   const totalSeats = buggys * seatsPerBuggy;
 
   const calculateTotalPrice = () => {
-    const pricePerBuggy = parseFloat(tour.price.replace(/[^0-9]/g, ''));
+    const pricePerBuggy = parseCOP(tour?.price);
     const total = buggys * pricePerBuggy;
-    
-    return total.toLocaleString('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
+    return formatPrice(total);
   };
 
   const calculateServicesTotal = () => {
@@ -36,7 +32,7 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
     return selectedServices.reduce((total, serviceId) => {
       const service = specialServices.find(s => s.id === serviceId);
       if (service && service.individualPrice) {
-        const pricePerPerson = parseFloat(service.individualPrice.replace(/[^0-9]/g, ''));
+        const pricePerPerson = parseCOP(service.individualPrice);
         return total + (pricePerPerson * totalPeople);
       }
       return total;
@@ -44,22 +40,15 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
   };
 
   const calculateGrandTotal = () => {
-    const pricePerBuggy = parseFloat(tour.price.replace(/[^0-9]/g, ''));
+    const pricePerBuggy = parseCOP(tour?.price);
     const buggysTotal = buggys * pricePerBuggy;
-    
     const servicesTotal = calculateServicesTotal();
-    
     const grandTotal = buggysTotal + servicesTotal;
     
     return {
       buggysTotal,
       servicesTotal,
-      grandTotal: grandTotal.toLocaleString('es-CO', {
-        style: 'currency',
-        currency: 'COP',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0
-      })
+      grandTotal: formatPrice(grandTotal)
     };
   };
 
@@ -152,9 +141,9 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
       const serviceNames = selectedServices.map(id => {
         const service = specialServices.find(s => s.id === id);
         if (service) {
-          const pricePerPerson = parseFloat(service.individualPrice.replace(/[^0-9]/g, ''));
+          const pricePerPerson = parseCOP(service.individualPrice);
           const totalServicePrice = pricePerPerson * totalPeople;
-          return `   • ${service.name}\n     ${service.individualPrice} x ${totalPeople} personas = ${totalServicePrice.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+          return `   • ${service.name}\n     ${formatPrice(service.individualPrice)} x ${totalPeople} personas = ${formatPrice(totalServicePrice)}`;
         }
         return '';
       }).join('\n');
@@ -163,23 +152,28 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
 
     const { buggysTotal, servicesTotal, grandTotal } = calculateGrandTotal();
     
-    let priceBreakdown = `\n\n💰 DESGLOSE DE PRECIOS:\n`;
-    priceBreakdown += `   • Tour (${buggys} buggys): ${buggysTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+    let priceBreakdown = `\n\n💰 DESGLOSE DE PRECIOS (${currency}):\n`;
+    priceBreakdown += `   • Tour (${buggys} buggys): ${formatPrice(buggysTotal)}`;
     
     if (servicesTotal > 0) {
-      priceBreakdown += `\n   • Servicios adicionales (${totalPeople} personas): ${servicesTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}`;
+      priceBreakdown += `\n   • Servicios adicionales (${totalPeople} personas): ${formatPrice(servicesTotal)}`;
     }
     
     priceBreakdown += `\n\n   🔥 TOTAL: ${grandTotal}`;
 
+    const destObj = destinations.find(d => d.id === tour.destinationId);
+    const destName = destObj ? `${destObj.name} (${destObj.country})` : "Medellín (Colombia)";
+
     const message = encodeURIComponent(
-      `🔥 ¡PLAN PERSONALIZADO - 4 AVENTURAS COCORNÁ! 🔥\n\n` +
-      `🚙 TOUR: "${tour.name}"\n\n` +
+      `🔥 ¡PLAN PERSONALIZADO - 4 AVENTURAS INTERNATIONAL! 🔥\n\n` +
+      `📍 DESTINO: ${destName}\n` +
+      `🚙 TOUR: "${tour.name}"\n` +
+      `💵 MONEDA: ${currency}\n\n` +
       `📅 Fecha: ${dateStr}\n` +
       `👥 Adultos: ${adults}${childrenInfo}\n` +
       `👨‍👩‍👧‍👦 Total personas: ${totalPeople}${buggysInfo}${servicesInfo}${priceBreakdown}\n\n` +
-      `📋 Por favor confirmar disponibilidad y precios finales.\n\n` +
-      `🌐 ¡Enviado desde la web de 4AVENTURAS COCORNÁ!`
+      `📋 Por favor confirmar disponibilidad y cotización final.\n\n` +
+      `🌐 ¡Enviado desde 4 Aventuras International!`
     );
     
     window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
@@ -720,13 +714,13 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm text-white/70 offroad-text">
                     <span>TOUR ({buggys} buggys):</span>
-                    <span>{calculateGrandTotal().buggysTotal.toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}</span>
+                    <span>{formatPrice(calculateGrandTotal().buggysTotal)}</span>
                   </div>
                   
                   {calculateServicesTotal() > 0 && (
                     <div className="flex justify-between text-sm text-white/70 offroad-text">
                       <span>SERVICIOS EXTRAS:</span>
-                      <span>{calculateServicesTotal().toLocaleString('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 })}</span>
+                      <span>{formatPrice(calculateServicesTotal())}</span>
                     </div>
                   )}
                   

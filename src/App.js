@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { CurrencyProvider } from "./context/CurrencyContext";
 import { Toaster } from "./components/ui/toaster";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -13,7 +14,7 @@ import ServiceDetail from "./components/ServiceDetail";
 import SpecialServicesSection from "./components/SpecialServicesSection";
 import ScrollToTop from "./components/ScrollToTop";
 
-import LocationSection from './components/LocationSection';
+import DestinationsSection from './components/DestinationsSection';
 
 
 // Custom CSS for animations and extreme typography
@@ -215,6 +216,8 @@ const animationStyles = `
 `;
 
 const Home = () => {
+  const [selectedDestination, setSelectedDestination] = useState("all");
+
   useEffect(() => {
     // Add animation styles to head
     const style = document.createElement('style');
@@ -251,8 +254,14 @@ const Home = () => {
       
       <main>
         <HeroSection />
-        <LocationSection />
-        <ToursSection />  
+        <DestinationsSection
+          selectedDestination={selectedDestination}
+          onSelectDestination={setSelectedDestination}
+        />
+        <ToursSection
+          selectedDestination={selectedDestination}
+          onSelectDestination={setSelectedDestination}
+        />  
         <SpecialServicesSection />  
         <GallerySection />
         <ContactSection />
@@ -265,15 +274,15 @@ const Home = () => {
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center font-bold text-orange-600">
               <img src="/img/logo.jpg" alt="Logo" className="w-10 h-10 object-cover rounded-lg" />
             </div>
-            <span className="font-bold text-xl"> 4 AVENTURAS COCORNÁ</span>
+            <span className="font-bold text-xl"> 4 AVENTURAS INTERNATIONAL</span>
           </div>
           
           <p className="text-orange-100 mb-4">
-            Vive la adrenalina al máximo. Tu aventura extrema te espera.
+            Vive la adrenalina al máximo. Tu aventura extrema internacional te espera en Colombia, México y España.
           </p>
           
           <div className="border-t border-orange-400 pt-4 text-sm text-orange-200">
-            © 2025 4 Aventuras Cocorná. Todos los derechos reservados.
+            © 2025 4 Aventuras International. Todos los derechos reservados.
           </div>
         </div>
       </footer>
@@ -286,18 +295,19 @@ const Home = () => {
 function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-      <ScrollToTop />
-        <div className="App">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/tour/:id" element={<TourDetail />} />
-            <Route path="/servicio/:id" element={<ServiceDetail />} />
-          </Routes>
-        </div>
-      </BrowserRouter>
+      <CurrencyProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <div className="App">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/tour/:id" element={<TourDetail />} />
+              <Route path="/servicio/:id" element={<ServiceDetail />} />
+            </Routes>
+          </div>
+        </BrowserRouter>
+      </CurrencyProvider>
     </ThemeProvider>
-    
   );
 }
 
