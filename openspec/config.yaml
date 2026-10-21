@@ -27,6 +27,11 @@ context: |
   - Estado local con React Hooks (useState, useEffect, useToast). Si se requiere conexión con backend en el futuro, usar axios respetando REACT_APP_BACKEND_URL.
   - Mobile-First: Prioridad absoluta para dispositivos móviles debido al perfil de usuarios que reservan planes turísticos desde smartphones.
 
+  Control de Versiones y Ramas Git:
+  - Regla obligatoria: Todos los cambios y desarrollos se deben realizar en una rama diferente de 'main' (ej. 'feature/<nombre-cambio>' o '<nombre-cambio>').
+  - Está estrictamente prohibido commitear o modificar código directamente en la rama 'main'.
+  - Al finalizar y verificar los cambios con éxito (build y pruebas), se debe realizar el merge hacia la rama 'main'.
+
 # Reglas por artefacto para cambios en OpenSpec
 rules:
   proposal:
@@ -52,6 +57,7 @@ rules:
 operations:
   apply:
     guidance:
+      - "Verificar que NO se esté trabajando directamente en la rama 'main'. Si se está en 'main', crear y cambiar a una rama de trabajo (ej. 'feature/<nombre-cambio>') antes de realizar cualquier cambio en código."
       - "Mantener consistencia con los patrones existentes en src/components y el alias '@/lib' o '@/components'."
       - "Probar la compilación mediante 'yarn build' para asegurar que craco y webpack resuelvan correctamente todos los módulos."
       - "Garantizar que los textos de la interfaz conserven un tono enérgico, aventurero y en español claro para el mercado colombiano e internacional."
@@ -59,3 +65,4 @@ operations:
     guidance:
       - "Consolidar las especificaciones definitivas en openspec/specs/ antes del cierre del cambio."
       - "Verificar que la documentación refleje con precisión el comportamiento final implementado."
+      - "Realizar merge de la rama de trabajo hacia 'main' una vez verificados los cambios satisfactoriamente."
