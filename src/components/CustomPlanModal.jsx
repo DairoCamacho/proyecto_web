@@ -208,7 +208,8 @@ const calculateTotalPrice = () => {
     `🌐 ¡Enviado desde 4 Aventuras International!`
   );
   
-  window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+  const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+  window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
   onClose();
 };
 
@@ -662,10 +663,10 @@ const calculateTotalPrice = () => {
                     <div className="text-right">
                       <div className="text-xs text-white/50 offroad-text">
                         {individualMotos > 0 && (
-                          <div>{individualMotos} × {tour.price}</div>
+                          <div>{individualMotos} × {formatPrice(tour.price)}</div>
                         )}
                         {coupleMotos > 0 && (
-                          <div>{coupleMotos} × {tour.price2}</div>
+                          <div>{coupleMotos} × {formatPrice(tour.price2)}</div>
                         )}
                       </div>
                     </div>
@@ -723,7 +724,7 @@ const calculateTotalPrice = () => {
                       <div className="text-right">
                         
                         <div className="px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-lg bg-[#1a1a1a] border border-white/10 hover:border-[#FF5404]/50  transition-all duration-300 font-bold text-white/80 group offroad-text uppercase tracking-wide text-xs sm:text-sm">
-                          {service.individualPrice}
+                          {formatPrice(service.individualPrice)}
                         </div>
                       </div>
                     </div>

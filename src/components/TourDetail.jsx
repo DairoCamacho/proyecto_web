@@ -207,10 +207,11 @@ const [isBuggyModalOpen, setIsBuggyModalOpen] = useState(false);
 };
 const handleWhatsAppHelp = () => {
   const message = encodeURIComponent(
-    `¡Hola!👋 Necesito ayuda con: ${tour.name}\\n\\n` +
+    `¡Hola!👋 Necesito ayuda con: ${tour.name}\n\n` +
     `Tengo algunas preguntas sobre este servicio. ¿Me pueden ayudar?`
   );
-  window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+  const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+  window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
 };
 
   const handleCloseHelper = () => {

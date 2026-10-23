@@ -212,7 +212,8 @@ const ServiceDetail = () => {
       `¡Hola!👋 Necesito ayuda con: ${service.name}\n\n` +
         `Tengo algunas preguntas sobre este servicio. ¿Me pueden ayudar?`
     );
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
   };
 
   const handleCloseHelper = () => {

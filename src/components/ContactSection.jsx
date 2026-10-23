@@ -37,7 +37,8 @@ const ContactSection = () => {
     );
 
     // Open WhatsApp
-    window.open(`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${whatsappMessage}`, "_blank");
     
     // Show success toast
     toast({
@@ -56,7 +57,8 @@ const ContactSection = () => {
 
   const handleDirectWhatsApp = () => {
     const message = encodeURIComponent("¡Hola! Me gustaría obtener más información sobre sus actividades y tours internacionales.");
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
   };
 
   return (
@@ -255,7 +257,7 @@ const ContactSection = () => {
                         <Phone className="h-5 w-5 md:h-6 md:w-6 text-[#FF5404]" />
                       </div>
                       <span className="text-white font-bold text-sm md:text-base" style={{ fontFamily: 'Barlow, sans-serif' }}>
-                        {whatsappNumber}
+                        {businessInfo.phone || whatsappNumber}
                       </span>
                     </div>
                   </div>

@@ -96,7 +96,8 @@ const HeroSection = () => {
       `👤 Estoy interesado en realizar una actividad de aventura \n` +
       `📧 Me podrían regalar información sobre sus destinos por favor \n` +
       `¡Enviado desde 4 Aventuras International! \n`);
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
   };
 
   const parallaxOffset = scrollY * 0.3;

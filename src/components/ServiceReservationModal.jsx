@@ -323,7 +323,8 @@ const MAX_AGE = 18;
         `🌐 ¡Enviado desde 4 Aventuras International!`
     );
 
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
     onClose();
   };
 
@@ -618,7 +619,7 @@ const MAX_AGE = 18;
 
                       <div className="text-right">
                         <div className="px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-lg bg-[#1a1a1a] border border-white/10 hover:border-[#FF5404]/50 transition-all duration-300 font-bold text-white/80 group offroad-text uppercase tracking-wide text-xs sm:text-sm">
-                          {extra.individualPrice}
+                          {formatPrice(extra.individualPrice)}
                         </div>
                       </div>
                     </div>
@@ -678,7 +679,7 @@ const MAX_AGE = 18;
                                 {tour.name}
                               </h4>
                               <div className="text-[11px] text-white/70 offroad-text">
-                                1 pax: {tour.price} · 2 pax: {tour.price2}
+                                1 pax: {formatPrice(tour.price)} · 2 pax: {formatPrice(tour.price2)}
                               </div>
                             </div>
                           </div>
@@ -717,7 +718,7 @@ const MAX_AGE = 18;
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="font-bold text-white offroad-text uppercase text-sm">MOTO INDIVIDUAL</div>
-                        <div className="text-xs text-white/60 offroad-text">1 pax · {selectedTour.price}</div>
+                        <div className="text-xs text-white/60 offroad-text">1 pax · {formatPrice(selectedTour.price)}</div>
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -755,7 +756,7 @@ const MAX_AGE = 18;
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="font-bold text-white offroad-text uppercase text-sm">MOTO PAREJA</div>
-                        <div className="text-xs text-white/60 offroad-text">2 pax · {selectedTour.price2}</div>
+                        <div className="text-xs text-white/60 offroad-text">2 pax · {formatPrice(selectedTour.price2)}</div>
                       </div>
 
                       <div className="flex items-center gap-3">

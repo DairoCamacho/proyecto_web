@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Clock, Users, Zap, MessageCircle, Eye, Flame } from "lucide-react";
-import { specialServices } from "../data/mock";
+import { specialServices, whatsappNumber } from "../data/mock";
 import { useCurrency } from "../context/CurrencyContext";
 import ServiceReservationModal from "./ServiceReservationModal";
 
@@ -363,7 +363,10 @@ const ServiceSection = () => {
                       whileTap={{ scale: 0.95 }}
                     >
                       <Button
-                        onClick={() => window.open('https://wa.me/573145034676?text=¡Hola!👋%20%20Quiero%20armar%20mi%20combo%20especial%20de%20aventura%20extrema.%20¿Me%20pueden%20ayudar?', '_blank')}
+                        onClick={() => {
+                          const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+                          window.open(`https://wa.me/${cleanNumber}?text=¡Hola!👋%20%20Quiero%20armar%20mi%20combo%20especial%20de%20aventura%20extrema.%20¿Me%20pueden%20ayudar?`, '_blank');
+                        }}
                         className="bg-[#25D366] hover:bg-[#1fb855] text-white font-black py-4 md:py-5 px-6 md:px-10 text-base md:text-lg transition-all duration-300 flex items-center justify-center gap-2 md:gap-3 border-2 border-white/30 mx-auto"
                         style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
                       >

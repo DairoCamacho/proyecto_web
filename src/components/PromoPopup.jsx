@@ -10,7 +10,7 @@ const PromoPopup = ({
   backgroundImage = null,
   backgroundGradient = "linear-gradient(180deg, #8B0000 0%, #E10000 50%, #FF5404 100%)",
   overlayOpacity = 0.85,
-  whatsappNumber = "573145034676",
+  whatsappNumber = "34632393332",
   whatsappMessage = "¡Hola! Quiero aprovechar la oferta del {discount} en tours",
   buttonText = "¡Reservar Ahora!",
   onClose,
@@ -102,7 +102,8 @@ const PromoPopup = ({
   const handleWhatsAppClick = () => {
     const message = whatsappMessage.replace('{discount}', discount);
     const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
   };
 

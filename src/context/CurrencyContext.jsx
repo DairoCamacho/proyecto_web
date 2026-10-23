@@ -1,8 +1,10 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 const CurrencyContext = createContext();
 
-export const EXCHANGE_RATE_COP_TO_USD = 4000;
+export const EXCHANGE_RATE_COP_TO_USD = 3184;
+export const EXCHANGE_RATE_COP_TO_EUR = 3576;
+export const SUPPORTED_CURRENCIES = ["COP", "USD", "EUR"];
 
 export const parseCOP = (val) => {
   if (typeof val === "number") return val;
@@ -16,14 +18,14 @@ export const CurrencyProvider = ({ children }) => {
   const [currency, setCurrencyState] = useState(() => {
     try {
       const saved = localStorage.getItem("preferred_currency");
-      return saved === "USD" ? "USD" : "COP";
+      return SUPPORTED_CURRENCIES.includes(saved) ? saved : "COP";
     } catch {
       return "COP";
     }
   });
 
   const setCurrency = (newCurrency) => {
-    const valid = newCurrency === "USD" ? "USD" : "COP";
+    const valid = SUPPORTED_CURRENCIES.includes(newCurrency) ? newCurrency : "COP";
     setCurrencyState(valid);
     try {
       localStorage.setItem("preferred_currency", valid);
@@ -33,7 +35,7 @@ export const CurrencyProvider = ({ children }) => {
   };
 
   const toggleCurrency = () => {
-    setCurrency(currency === "COP" ? "USD" : "COP");
+    setCurrency(currency === "COP" ? "USD" : currency === "USD" ? "EUR" : "COP");
   };
 
   // Convert an amount in COP to target currency
@@ -42,22 +44,32 @@ export const CurrencyProvider = ({ children }) => {
     if (targetCurrency === "USD") {
       return Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_USD);
     }
+    if (targetCurrency === "EUR") {
+      return Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_EUR);
+    }
     return cleanCOP;
   };
 
-  // Formats price into localized string (e.g. "$185.000 COP" or "$46 USD")
+  // Formats price into localized string (e.g. "$180.000 COP", "$45 USD", "€45 EUR")
   const formatPrice = (amountOrActivity, targetCurrency = currency, options = {}) => {
     const { showCode = true } = options;
 
-    // If passed an activity object that has priceUSD directly and user wants USD
+    // If passed an activity object that has priceUSD or priceEUR directly
     if (amountOrActivity && typeof amountOrActivity === "object") {
       if (targetCurrency === "USD" && amountOrActivity.priceUSD !== undefined) {
         return `$${amountOrActivity.priceUSD}${showCode ? " USD" : ""}`;
+      }
+      if (targetCurrency === "EUR" && amountOrActivity.priceEUR !== undefined) {
+        return `€${amountOrActivity.priceEUR}${showCode ? " EUR" : ""}`;
       }
       return formatPrice(amountOrActivity.price, targetCurrency, options);
     }
 
     const cleanCOP = parseCOP(amountOrActivity);
+    if (targetCurrency === "EUR") {
+      const eurValue = Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_EUR);
+      return `€${eurValue}${showCode ? " EUR" : ""}`;
+    }
     if (targetCurrency === "USD") {
       const usdValue = Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_USD);
       return `$${usdValue}${showCode ? " USD" : ""}`;
@@ -77,7 +89,10 @@ export const CurrencyProvider = ({ children }) => {
         convertPrice,
         formatPrice,
         parseCOP,
-        exchangeRate: EXCHANGE_RATE_COP_TO_USD
+        exchangeRate: EXCHANGE_RATE_COP_TO_USD,
+        exchangeRateUSD: EXCHANGE_RATE_COP_TO_USD,
+        exchangeRateEUR: EXCHANGE_RATE_COP_TO_EUR,
+        SUPPORTED_CURRENCIES
       }}
     >
       {children}

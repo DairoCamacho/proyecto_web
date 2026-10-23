@@ -929,12 +929,14 @@ export const galleryImages = [
   }
 ];
 
-export const whatsappNumber = "+573145034676";
+export const whatsappNumber = "+34632393332";
 
 export const businessInfo = {
   logo: "src/img/logo.jpg",
   name: "4 Aventuras International",
   description: "Vive la adrenalina al máximo con experiencias extremas internacionales: cuatrimotos, parapente y kayak en Medellín, Cartagena, México y España.",
   location: "Medellín | Cartagena | México | España",
+  phone: "+34 632 39 33 32",
+  phoneRaw: "34632393332",
   email: "highperutas@gmail.com"
 };

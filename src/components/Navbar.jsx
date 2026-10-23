@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-import { businessInfo } from "../data/mock";
+import { businessInfo, whatsappNumber } from "../data/mock";
 import { useCurrency } from "../context/CurrencyContext";
 import PromoPopup from "./PromoPopup"; // ← Solo una importación
 
@@ -244,6 +244,19 @@ const Navbar = () => {
                 >
                   🇺🇸 USD
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrency("EUR")}
+                  className={`px-3 py-1 rounded-full font-bold transition-all ${
+                    currency === "EUR"
+                      ? "bg-[#FF5404] text-white shadow"
+                      : "text-gray-300 hover:text-white"
+                  }`}
+                  style={{ fontFamily: 'Barlow, sans-serif' }}
+                  title="Moneda: Euro"
+                >
+                  🇪🇺 EUR
+                </button>
               </div>
             </div>
 
@@ -254,9 +267,11 @@ const Navbar = () => {
                 onClick={toggleCurrency}
                 className="px-2.5 py-1 rounded-full bg-black/60 border border-white/30 text-white font-bold text-xs flex items-center space-x-1 hover:border-[#FF5404] transition-colors"
                 style={{ fontFamily: 'Barlow, sans-serif' }}
-                title="Cambiar divisa COP / USD"
+                title="Cambiar divisa COP / USD / EUR"
               >
-                <span>{currency === "COP" ? "🇨🇴 COP" : "🇺🇸 USD"}</span>
+                <span>
+                  {currency === "COP" ? "🇨🇴 COP" : currency === "USD" ? "🇺🇸 USD" : "🇪🇺 EUR"}
+                </span>
               </button>
 
               <button
@@ -304,11 +319,11 @@ const Navbar = () => {
                   <span className="text-xs text-gray-300 font-semibold" style={{ fontFamily: 'Barlow, sans-serif' }}>
                     Moneda / Currency:
                   </span>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1.5">
                     <button
                       type="button"
                       onClick={() => setCurrency("COP")}
-                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
                         currency === "COP"
                           ? "bg-[#FF5404] text-white"
                           : "bg-white/10 text-gray-300"
@@ -319,13 +334,24 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={() => setCurrency("USD")}
-                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
                         currency === "USD"
                           ? "bg-[#FF5404] text-white"
                           : "bg-white/10 text-gray-300"
                       }`}
                     >
                       🇺🇸 USD
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrency("EUR")}
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                        currency === "EUR"
+                          ? "bg-[#FF5404] text-white"
+                          : "bg-white/10 text-gray-300"
+                      }`}
+                    >
+                      🇪🇺 EUR
                     </button>
                   </div>
                 </div>
@@ -344,7 +370,7 @@ const Navbar = () => {
     limitedText="¡Solo por los próximos 10 minutos!"
     backgroundImage="https://ik.imagekit.io/yd0kfa9qd/WhatsApp%20Image%202025-03-29%20at%209.59.31%20AM.jpeg"
     overlayOpacity={0.8}
-    whatsappNumber="573145034676"
+    whatsappNumber={whatsappNumber}
     whatsappMessage="¡Hola! 🏁 Quiero la oferta del {discount} en tours"
     buttonText="¡Reservar Ahora!"
     persistCountdown={true} 

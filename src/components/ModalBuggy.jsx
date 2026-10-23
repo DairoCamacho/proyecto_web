@@ -176,7 +176,8 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
       `🌐 ¡Enviado desde 4 Aventuras International!`
     );
     
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
     onClose();
   };
 
@@ -567,7 +568,7 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
                   </div>
                   <div className="text-right">
                     <div className="text-xs text-white/50 offroad-text">
-                      <div>{buggys} × {tour.price}</div>
+                      <div>{buggys} × {formatPrice(tour.price)}</div>
                     </div>
                   </div>
                 </div>
@@ -634,7 +635,7 @@ const ModalBuggy = ({ tour = { name: "Tour Buggy Aventura", price: "$250,000" },
                       
                       <div className="text-right">
                         <div className="px-3 py-1.5 bg-[#FF5404] text-white rounded-md text-sm font-bold offroad-text">
-                          {service.individualPrice}
+                          {formatPrice(service.individualPrice)}
                         </div>
                       </div>
                     </div>
