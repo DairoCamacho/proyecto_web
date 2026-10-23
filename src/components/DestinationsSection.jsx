@@ -3,6 +3,30 @@ import { motion } from "framer-motion";
 import { MapPin, Compass, ArrowRight, Check, Sparkles } from "lucide-react";
 import { destinations } from "../data/mock";
 
+// Colores representativos por destino
+const DESTINATION_CONFIG = {
+  medellin: {
+    color: "#F4B01D", // Amarillo (rgb(244, 176, 29))
+    shadow: "rgba(244, 176, 29, 0.35)",
+    ring: "rgba(244, 176, 29, 0.3)",
+  },
+  cartagena: {
+    color: "#4169E1", // Azul rey
+    shadow: "rgba(65, 105, 225, 0.35)",
+    ring: "rgba(65, 105, 225, 0.3)",
+  },
+  mexico: {
+    color: "#10B981", // Verde
+    shadow: "rgba(16, 185, 129, 0.35)",
+    ring: "rgba(16, 185, 129, 0.3)",
+  },
+  espana: {
+    color: "#E52922", // Rojo
+    shadow: "rgba(229, 41, 34, 0.35)",
+    ring: "rgba(229, 41, 34, 0.3)",
+  },
+};
+
 const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
   const handleSelect = (destinationId) => {
     if (onSelectDestination) {
@@ -31,7 +55,17 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
         }
         .destination-card:hover {
           transform: translateY(-8px);
-          box-shadow: 0 16px 32px rgba(255, 84, 4, 0.25);
+          box-shadow: 0 16px 32px var(--dest-shadow, rgba(255, 84, 4, 0.25));
+          border-color: var(--dest-color) !important;
+        }
+        .destination-card:hover .dest-title {
+          color: var(--dest-color) !important;
+        }
+        .destination-card:hover .dest-action {
+          color: var(--dest-color) !important;
+        }
+        .destination-card:hover .dest-pin {
+          color: var(--dest-color) !important;
         }
       `}</style>
 
@@ -82,6 +116,11 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
           {destinations.map((dest, idx) => {
             const isSelected = selectedDestination === dest.id;
+            const theme = DESTINATION_CONFIG[dest.id] || {
+              color: "#FF5404",
+              shadow: "rgba(255, 84, 4, 0.35)",
+              ring: "rgba(255, 84, 4, 0.3)",
+            };
 
             return (
               <motion.div
@@ -91,10 +130,18 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1, duration: 0.5 }}
                 onClick={() => handleSelect(dest.id)}
+                style={{
+                  "--dest-color": theme.color,
+                  "--dest-shadow": theme.shadow,
+                  borderColor: isSelected ? theme.color : undefined,
+                  boxShadow: isSelected
+                    ? `0 0 0 4px ${theme.ring}, 0 20px 35px ${theme.shadow}`
+                    : undefined,
+                }}
                 className={`destination-card group relative h-80 sm:h-96 rounded-2xl overflow-hidden cursor-pointer border-2 transition-all ${
                   isSelected
-                    ? "border-[#FF5404] ring-4 ring-[#FF5404]/30 shadow-2xl scale-[1.02]"
-                    : "border-white/10 hover:border-[#FF5404]/60"
+                    ? "scale-[1.02]"
+                    : "border-white/10"
                 }`}
               >
                 {/* Background image */}
@@ -110,13 +157,19 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
 
                 {/* Country badge */}
                 <div className="absolute top-4 left-4 z-10 flex items-center space-x-1.5 bg-black/60 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-xs text-white font-semibold" style={{ fontFamily: "Barlow, sans-serif" }}>
-                  <MapPin className="w-3.5 h-3.5 text-[#FF5404]" />
+                  <MapPin
+                    className="w-3.5 h-3.5 dest-pin transition-colors duration-300"
+                    style={{ color: isSelected ? theme.color : "#FF5404" }}
+                  />
                   <span>{dest.country}</span>
                 </div>
 
                 {/* Active check indicator */}
                 {isSelected && (
-                  <div className="absolute top-4 right-4 z-10 bg-[#FF5404] text-white p-1.5 rounded-full shadow-lg">
+                  <div
+                    className="absolute top-4 right-4 z-10 text-white p-1.5 rounded-full shadow-lg"
+                    style={{ backgroundColor: theme.color }}
+                  >
                     <Check className="w-4 h-4 stroke-[3]" />
                   </div>
                 )}
@@ -124,8 +177,11 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
                 {/* Card Content at Bottom */}
                 <div className="absolute bottom-0 inset-x-0 p-5 z-10 text-white">
                   <h3
-                    className="text-2xl sm:text-3xl font-black mb-1 group-hover:text-[#FF5404] transition-colors"
-                    style={{ fontFamily: "Black Ops One, sans-serif" }}
+                    className="dest-title text-2xl sm:text-3xl font-black mb-1 transition-colors duration-300"
+                    style={{
+                      fontFamily: "Black Ops One, sans-serif",
+                      color: isSelected ? theme.color : undefined,
+                    }}
                   >
                     {dest.name}
                   </h3>
@@ -151,7 +207,13 @@ const DestinationsSection = ({ selectedDestination, onSelectDestination }) => {
                   </div>
 
                   {/* Explore button text */}
-                  <div className="flex items-center text-xs font-bold text-[#FF5404] space-x-1 group-hover:translate-x-1 transition-transform" style={{ fontFamily: "Barlow, sans-serif" }}>
+                  <div
+                    className="dest-action flex items-center text-xs font-bold text-[#FF5404] space-x-1 group-hover:translate-x-1 transition-all duration-300"
+                    style={{
+                      fontFamily: "Barlow, sans-serif",
+                      color: isSelected ? theme.color : undefined,
+                    }}
+                  >
                     <span>{isSelected ? "Destino seleccionado" : "Explorar experiencias"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>

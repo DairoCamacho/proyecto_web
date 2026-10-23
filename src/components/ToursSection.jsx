@@ -29,6 +29,26 @@ const categories = [
   { id: "kayak", label: "Kayak & Acuáticos", emoji: "🚣" }
 ];
 
+// Colores representativos por destino para efectos interactivos
+const DESTINATION_CONFIG = {
+  medellin: {
+    color: "#F4B01D", // Amarillo (rgb(244, 176, 29))
+    shadow: "rgba(244, 176, 29, 0.35)",
+  },
+  cartagena: {
+    color: "#4169E1", // Azul rey
+    shadow: "rgba(65, 105, 225, 0.35)",
+  },
+  mexico: {
+    color: "#10B981", // Verde
+    shadow: "rgba(16, 185, 129, 0.35)",
+  },
+  espana: {
+    color: "#E52922", // Rojo
+    shadow: "rgba(229, 41, 34, 0.35)",
+  },
+};
+
 const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
   const navigate = useNavigate();
   const { currency, formatPrice } = useCurrency();
@@ -178,9 +198,30 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
           }
           
           .tour-card:hover {
-            border-color: #FF5404;
-            box-shadow: 0 10px 30px rgba(255, 84, 4, 0.25);
+            border-color: var(--tour-color, #FF5404) !important;
+            box-shadow: 0 12px 32px var(--tour-shadow, rgba(255, 84, 4, 0.25));
             transform: translateY(-6px);
+          }
+
+          .tour-card:hover .tour-title {
+            color: var(--tour-color, #FF5404) !important;
+          }
+
+          .tour-card:hover .tour-dest-badge {
+            border-color: var(--tour-color, #FF5404) !important;
+            color: var(--tour-color, #FF5404) !important;
+          }
+
+          .tour-card:hover .tour-feature-border {
+            border-left-color: var(--tour-color, #FF5404) !important;
+          }
+
+          .tour-card:hover .tour-accent-text {
+            color: var(--tour-color, #FF5404) !important;
+          }
+
+          .tour-card:hover .tour-accent-icon {
+            color: var(--tour-color, #FF5404) !important;
           }
 
           .category-chip {
@@ -361,93 +402,111 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              {filteredTours.map((tour, index) => (
-                <motion.div
-                  key={tour.id}
-                  custom={index}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={cardVariants}
-                >
-                  <Card className="tour-card overflow-hidden h-full flex flex-col justify-between rounded-2xl">
-                    <CardHeader className="p-0 relative">
-                      <div className="h-52 overflow-hidden relative group">
-                        <img
-                          src={tour.image}
-                          alt={tour.name}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+              {filteredTours.map((tour, index) => {
+                const theme = DESTINATION_CONFIG[tour.destinationId] || {
+                  color: "#FF5404",
+                  shadow: "rgba(255, 84, 4, 0.25)",
+                };
 
-                        {/* Destination Badge Top-Left */}
-                        <div className="absolute top-3 left-3 flex items-center space-x-1 bg-black/70 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-xs text-white font-bold" style={{ fontFamily: "Barlow, sans-serif" }}>
-                          <span>{getDestinationFlag(tour.destinationId)}</span>
-                          <span>{getDestinationName(tour.destinationId)}</span>
+                return (
+                  <motion.div
+                    key={tour.id}
+                    custom={index}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true }}
+                    variants={cardVariants}
+                  >
+                    <Card
+                      className="tour-card overflow-hidden h-full flex flex-col justify-between rounded-2xl"
+                      style={{
+                        "--tour-color": theme.color,
+                        "--tour-shadow": theme.shadow,
+                      }}
+                    >
+                      <CardHeader className="p-0 relative">
+                        <div className="h-52 overflow-hidden relative group">
+                          <img
+                            src={tour.image}
+                            alt={tour.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+
+                          {/* Destination Badge Top-Left */}
+                          <div
+                            className="tour-dest-badge absolute top-3 left-3 flex items-center space-x-1 bg-black/70 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-xs text-white font-bold transition-colors duration-300"
+                            style={{ fontFamily: "Barlow, sans-serif" }}
+                          >
+                            <span>{getDestinationFlag(tour.destinationId)}</span>
+                            <span>{getDestinationName(tour.destinationId)}</span>
+                          </div>
+
+                          {/* Difficulty Badge Top-Right */}
+                          <Badge
+                            className={`absolute top-3 right-3 ${getDifficultyColor(
+                              tour.difficulty
+                            )} text-white font-black px-2.5 py-1 text-xs border border-white/30`}
+                            style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.08em" }}
+                          >
+                            <Flame className="inline w-3 h-3 mr-1" />
+                            {tour.difficulty.toUpperCase()}
+                          </Badge>
+
+                          {/* Title Over Image */}
+                          <h3
+                            className="tour-title absolute bottom-3 left-3 right-3 text-xl sm:text-2xl font-black text-white leading-tight drop-shadow-lg transition-colors duration-300"
+                            style={{ fontFamily: "Black Ops One, sans-serif" }}
+                          >
+                            {tour.name}
+                          </h3>
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          {/* Meta info: Duration & Capacity */}
+                          <div className="flex items-center justify-between text-xs text-gray-300 font-semibold mb-3 border-b border-white/10 pb-2.5" style={{ fontFamily: "Barlow, sans-serif" }}>
+                            <span className="flex items-center space-x-1">
+                              <Clock className="w-3.5 h-3.5 text-[#FF5404] tour-accent-icon transition-colors duration-300" />
+                              <span>{tour.duration}</span>
+                            </span>
+                            <span className="flex items-center space-x-1">
+                              <Users className="w-3.5 h-3.5 text-gray-400" />
+                              <span>{tour.capacidad}</span>
+                            </span>
+                          </div>
+
+                          <p
+                            className="text-xs sm:text-sm text-gray-300 mb-4 line-clamp-3 leading-relaxed font-medium"
+                            style={{ fontFamily: "Barlow, sans-serif" }}
+                          >
+                            {tour.shortDescription}
+                          </p>
+
+                          {/* Key Features */}
+                          <ul className="space-y-1.5 mb-4">
+                            {tour.features.slice(0, 3).map((feature, i) => (
+                              <li
+                                key={i}
+                                className="tour-feature-border flex items-center gap-2 text-xs text-gray-200 bg-white/5 border-l-2 border-[#FF5404] px-2 py-1 rounded-r transition-colors duration-300"
+                                style={{ fontFamily: "Barlow, sans-serif" }}
+                              >
+                                <span>{typeof feature === "string" ? feature : feature.text}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
 
-                        {/* Difficulty Badge Top-Right */}
-                        <Badge
-                          className={`absolute top-3 right-3 ${getDifficultyColor(
-                            tour.difficulty
-                          )} text-white font-black px-2.5 py-1 text-xs border border-white/30`}
-                          style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.08em" }}
-                        >
-                          <Flame className="inline w-3 h-3 mr-1" />
-                          {tour.difficulty.toUpperCase()}
-                        </Badge>
-
-                        {/* Title Over Image */}
-                        <h3
-                          className="absolute bottom-3 left-3 right-3 text-xl sm:text-2xl font-black text-white leading-tight drop-shadow-lg"
-                          style={{ fontFamily: "Black Ops One, sans-serif" }}
-                        >
-                          {tour.name}
-                        </h3>
-                      </div>
-                    </CardHeader>
-
-                    <CardContent className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        {/* Meta info: Duration & Capacity */}
-                        <div className="flex items-center justify-between text-xs text-gray-300 font-semibold mb-3 border-b border-white/10 pb-2.5" style={{ fontFamily: "Barlow, sans-serif" }}>
-                          <span className="flex items-center space-x-1">
-                            <Clock className="w-3.5 h-3.5 text-[#FF5404]" />
-                            <span>{tour.duration}</span>
-                          </span>
-                          <span className="flex items-center space-x-1">
-                            <Users className="w-3.5 h-3.5 text-gray-400" />
-                            <span>{tour.capacidad}</span>
-                          </span>
-                        </div>
-
-                        <p
-                          className="text-xs sm:text-sm text-gray-300 mb-4 line-clamp-3 leading-relaxed font-medium"
-                          style={{ fontFamily: "Barlow, sans-serif" }}
-                        >
-                          {tour.shortDescription}
-                        </p>
-
-                        {/* Key Features */}
-                        <ul className="space-y-1.5 mb-4">
-                          {tour.features.slice(0, 3).map((feature, i) => (
-                            <li
-                              key={i}
-                              className="flex items-center gap-2 text-xs text-gray-200 bg-white/5 border-l-2 border-[#FF5404] px-2 py-1 rounded-r"
+                        {/* Pricing block with Currency Context */}
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                          <div className="p-2.5 text-center bg-black/40 rounded-xl border border-white/10">
+                            <div
+                              className="tour-accent-text text-[10px] text-[#FF5404] font-bold uppercase tracking-wider mb-0.5 transition-colors duration-300"
                               style={{ fontFamily: "Barlow, sans-serif" }}
                             >
-                              <span>{typeof feature === "string" ? feature : feature.text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Pricing block with Currency Context */}
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
-                        <div className="p-2.5 text-center bg-black/40 rounded-xl border border-white/10">
-                          <div className="text-[10px] text-[#FF5404] font-bold uppercase tracking-wider mb-0.5" style={{ fontFamily: "Barlow, sans-serif" }}>
-                            {tour.individual || "Individual"}
-                          </div>
+                              {tour.individual || "Individual"}
+                            </div>
                           <div
                             className="text-xl md:text-2xl text-white font-black leading-none"
                             style={{ fontFamily: "Teko, sans-serif" }}
@@ -491,7 +550,8 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
                     </CardFooter>
                   </Card>
                 </motion.div>
-              ))}
+              );
+            })}
             </div>
           )}
         </div>
