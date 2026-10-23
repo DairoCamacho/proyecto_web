@@ -61,7 +61,7 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
 
   const handleReservation = (tour) => {
     setSelectedTour(tour);
-    if (tour.name === "Nivel 4 - Rio Melcocho En Buggy") {
+    if (tour.id === 5 || tour.name === "Buggy Extremo" || tour.name === "Nivel 4 - Rio Melcocho En Buggy") {
       setIsBuggyModalOpen(true);
     } else {
       setIsModalOpen(true);

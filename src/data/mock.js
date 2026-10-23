@@ -357,7 +357,7 @@ export const tours = [
     id: 2,
     destinationId: "medellin",
     category: "cuatrimoto",
-    name: "Nivel 2 - Maria Parda",
+    name: "CUATRIMOTO BÁSICO",
     shortDescription: "Para aventureros con experiencia básica. Terrenos variados y emociones más intensas en rutas desafiantes.",
     price: "185.000",
     priceUSD: 46,
@@ -370,12 +370,12 @@ export const tours = [
     image: "../img/nivel 2/portada.jpg",
     features: [
       { text: "Terrenos variados", icon: "Mountain" },
-      { text: "Más velocidad", icon: "Gauge" },
       { text: "Rutas panorámicas", icon: "Eye" },
       { text: "2 charcos de agua cristalina", icon: "Droplets" }
     ],
-    fullDescription: "¿Ya tienes experiencia básica? Es hora de subir el nivel. Este tour intermedio te llevará por terrenos más desafiantes, incluyendo colinas, ríos poco profundos y senderos rocosos. Prepárate para sentir la verdadera emoción del off-road.",
+    fullDescription: "Este tour intermedio te llevará por terrenos más desafiantes, incluyendo colinas, ríos poco profundos y senderos rocosos. Prepárate para sentir la verdadera emoción del off-road.",
     included: [
+      { text: "Fiambre tradicional", icon: "Sandwich" },
       { text: "Cuatrimoto 200cc automática", icon: "Bike" },
       { text: "Casco certificado DOT", icon: "HardHat" },
       { text: "Equipo de protección completo", icon: "ShieldCheck" },
@@ -408,7 +408,7 @@ export const tours = [
     id: 4,
     destinationId: "medellin",
     category: "cuatrimoto",
-    name: "Nivel 4 - Rio Melcocho",
+    name: "CUATRIMOTO EXTREMO",
     shortDescription: "Alta adrenalina en terrenos extremos. Senderos increíbles, pantano y vistas espectaculares.",
     price: "680.000",
     priceUSD: 170,
@@ -445,7 +445,7 @@ export const tours = [
       { time: "7", activity: "Viaje al Río Melcocho", description: "Off-road extremo hasta el paraíso natural del Melcocho" }
     ],
     requirements: [
-      { text: "+8 años", icon: "CreditCard" },
+      { text: "+10 años", icon: "CreditCard" },
       { text: "Experiencia previa en conducción de cuatrimoto", icon: "Bike" },
       { text: "Menores con tutores legales", icon: "Baby" },
       { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
@@ -463,7 +463,7 @@ export const tours = [
     id: 5,
     destinationId: "medellin",
     category: "cuatrimoto",
-    name: "Nivel 4 - Rio Melcocho En Buggy",
+    name: "Buggy Extremo",
     shortDescription: "Siente la potencia bajo tus manos mientras conquistas el camino con velocidad, lodo y emoción.",
     price: "1'190.000",
     priceUSD: 298,
