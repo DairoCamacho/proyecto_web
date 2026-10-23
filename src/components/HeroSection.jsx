@@ -271,7 +271,7 @@ const HeroSection = () => {
           
           {/* Description */}
           <p className="text-sm sm:text-base md:text-lg lg:text-xl mb-8 md:mb-10 max-w-3xl mx-auto font-semibold text-gray-300 drop-shadow-lg px-4 leading-relaxed" style={{ fontFamily: 'Barlow, sans-serif', lineHeight: '1.6' }}>
-            Cuatrimotos, Parapente y Kayak en los destinos más increíbles: Medellín, Cartagena, México y España. ¡La adrenalina te espera!
+            Cuatrimotos, Parapente, Kayak, Torrentismo y City Tour en los destinos más increíbles: Medellín, Cartagena, México y España. ¡La adrenalina te espera!
           </p>
 
           {/* CTA Buttons */}
@@ -310,7 +310,7 @@ const HeroSection = () => {
                 4
               </div>
               <div className="text-[#FFFFF] font-bold uppercase tracking-wide text-xs md:text-sm" style={{ fontFamily: 'Barlow, sans-serif' }}>
-                Niveles de Intensidad
+                Aventuras Increibles
               </div>
             </div>
             
