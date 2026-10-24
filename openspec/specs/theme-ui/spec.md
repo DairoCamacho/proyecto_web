@@ -41,3 +41,11 @@ Todos los componentes de la interfaz, en especial las barras de navegación, mod
 - **GIVEN** que el usuario accede desde un dispositivo con ancho de pantalla menor a 768px
 - **WHEN** interactúa con el menú superior o los modales de reserva
 - **THEN** la barra de navegación debe desplegar un menú lateral (drawer/sheet) optimizado, los botones deben contar con áreas de toque mínimas de 44x44px y los modales deben ajustar su disposición verticalmente con scroll fluido para evitar desbordamientos horizontales.
+
+### Requirement: Esquema de colores distintivo interactivo por destino
+El sistema DEBE (SHALL) dotar a las tarjetas de destinos y de actividades de comportamiento dinámico en estado hover mediante variables CSS, adaptando bordes, títulos y sombras al color temático de cada ciudad.
+
+#### Scenario: Hover sobre tarjeta de experiencia o destino
+- **GIVEN** que el usuario pasa el cursor sobre una tarjeta de destino o de tour asociada a una ciudad
+- **WHEN** se activa el estado `:hover`
+- **THEN** el borde de la tarjeta y el título deben transicionar al color distintivo de la ciudad (Medellín amarillo `#F4B01D`, Cartagena azul rey `#4169E1`, México verde `#10B981`, España rojo `#E52922`) con un resplandor luminoso suave (`box-shadow`) correspondiente.
