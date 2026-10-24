@@ -93,6 +93,13 @@ const MAX_AGE = 18;
     }
   }, [allowedTourSet, allowedTourIds.length, selectedTourId]);
 
+  // Si solo hay un tour disponible (ej. Plan Día de Sol con Cuatrimoto Básico), autoselecciónalo
+  useEffect(() => {
+    if (availableTours.length === 1 && selectedTourId !== availableTours[0].id) {
+      setSelectedTourId(availableTours[0].id);
+    }
+  }, [availableTours, selectedTourId]);
+
   // ============================
   // EXTRAS PERMITIDOS (Paso 3)
   // ============================

@@ -7,7 +7,7 @@ export const destinations = [
     country: "Colombia",
     description: "Adrenalina entre montañas, cascadas y cañones off-road en Antioquia.",
     image: "https://images.unsplash.com/photo-1593005510507-1052365c1cdd?auto=format&fit=crop&w=800&q=80",
-    featuredActivities: ["cuatrimoto", "parapente", "rafting", "kayak"]
+    featuredActivities: ["cuatrimoto", "parapente", "rafting", "kayak", "city-tour", "torrentismo"]
   },
   {
     id: "cartagena",
@@ -37,111 +37,51 @@ export const destinations = [
 
 export const specialServices = [
   {
-    id: 1,
-    destinationId: "medellin",
-    category: "paintball",
-    name: "Paintball",
-    name2: "Paintball",
-    capacidad: "max 6 personas",
-    shortDescription: "¡Desafía a tus amigos en una batalla épica de Paintball, Escoge tu equipo!",
-    price: "82.000",
-    price2: "1, 2 o 4",
-    individualPrice: "82.000",
-    individual: "Paint-Ball",
-    pareja: "Ruta a elegir",
-    toursPermitidos: [2, 4, 5],
-    servicePermitidos: [2, 3, 4, 5],
-    duration: "100 bolas de pintura",
-    imageExtra: "../img/paintball/portada.jpg",
-    difficulty: "Fácil",
-    image: "../img/paintball/portada.jpg",
-    features: [
-      { text: "100 bolas de pintura", icon: "Target" },
-      { text: "Careta de protección", icon: "ShieldCheck" },
-      { text: "Overol", icon: "Shirt" },
-      { text: "Chaleco por equipos", icon: "Users" },
-      { text: "Campo al aire libre", icon: "Trees" }
-    ],
-    fullDescription: "🔥 ¡Vive la Aventura Extrema Definitiva! 🔥Prepárate para liberar tu adrenalina con el combo más salvaje del año: Paintball + Cuatrimotos 🏍️💥. Comienza con una Ruta de Cuatrimoto por terrenos desafiantes, saltos naturales y paisajes llenos de pura acción off-road. 🎯Equípate con tu pistola de PaintBall, máscara de protección y 100 bolas de PaintBall para entrar en el campo de batalla. Estrategia, precisión y reflejos serán tus mejores aliados en esta guerra de colores donde solo los más valientes dominan la arena. Antes de la acción, recibirás una información inicial para conocer las reglas y prepararte para la experiencia más intensa de tu vida. 💪 Paintball + Cuatrimotos: barro, adrenalina y fuego en una sola jornada. ¿Listo para ensuciarte y sentir la potencia del verdadero extremo? 🚀",
-    included: [
-      { text: "Ruta de cuatrimoto nivel 2 o 4", icon: "Bike" },
-      { text: "100 bolas de PaintBall", icon: "Target" },
-      { text: "Careta de protección", icon: "ShieldCheck" },
-      { text: "Overol", icon: "Shirt" },
-      { text: "Chaleco por equipo", icon: "Users" },
-      { text: "Campo al aire libre", icon: "Trees" }
-    ],
-    itinerary: [
-      {
-        time: "1",
-        activity: "Inicio de ruta",
-        description: "Dependiendo la ruta que elijas, se te asignara un guia y se te dara un breve instructivo de manejo e inicias la aventura"
-      },
-      {
-        time: "2",
-        activity: "Equipo de Paintball",
-        description: "Inicio del combate de PaintBall, se te entregara el equipo y las bolas de pintura"
-      }
-    ],
-    requirements: [
-      { text: "+16 años", icon: "CreditCard" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
-    ],
-    gallery: [
-      "../img/paintball/1.jpg",
-      "../img/paintball/2.jpg",
-      "../img/paintball/3.jpg",
-      "../img/paintball/4.mp4"
-    ]
-  },
-  {
     id: 2,
     destinationId: "medellin",
     category: "dia-de-sol",
-    name: "Plan Dia De sol",
+    name: "Plan Dia De sol + Cuatrimotos",
     name2: "Plan Dia De sol",
-    shortDescription: "Una piscina natural para relajarse y disfrutar con amigos o familia.",
+    shortDescription: "Una piscina natural para relajarse y disfrutar con amigos o familia combinado con una emocionante ruta en cuatrimoto.",
     price: "40.000",
     capacidad: "max 10 personas",
-    price2: "Ruta 2 o 4",
+    price2: "CUATRIMOTO BÁSICO",
     individualPrice: "40.000",
     individual: "Dia de sol",
-    pareja: "Ruta a elegir",
+    pareja: "Cuatrimoto Básico",
     duration: "Dia de sol",
     difficulty: "Fácil",
-    toursPermitidos: [2, 4],
-    servicePermitidos: [1, 3, 4, 5],
+    toursPermitidos: [2],
+    servicePermitidos: [],
     image: "../img/dia de sol/6.jpg",
     features: [
-      { text: "Almuerzo", icon: "Soup" },
+      { text: "Almuerzo típico incluido", icon: "Soup" },
       { text: "1 piscina de agua natural", icon: "WavesLadder" },
-      { text: "Parqueadero", icon: "CircleParking" },
-      { text: "Charco cristalino", icon: "Bubbles" },
-      { text: "Ruta en cuatrimoto", icon: "Bike" }
+      { text: "Parqueadero privado", icon: "CircleParking" },
+      { text: "Charco de agua cristalina", icon: "Bubbles" },
+      { text: "Ruta en Cuatrimoto Básico", icon: "Bike" }
     ],
-    fullDescription: "Está es la aventura que estabas esperando ☀️🥳 Una ruta en cuatrimoto, que incluye almuerzo, piscina, 🏊🏻 charco, el manejo de estos vehículos y sección de fotos 🏞️Puedes armar plan con tus amigos, 👥 familia o pareja, ♥️ hay rutas pa que todos la pasen espectacular 😎",
+    fullDescription: "¡Esta es la aventura completa que estabas esperando! ☀️🥳 Una ruta en cuatrimoto por senderos y ríos de Cocorná, combinada con almuerzo campesino, acceso a piscina de agua natural, 🏊🏻 charco cristalino, inducción completa y sesión de fotos 🏞️. El combo perfecto para vivir la máxima emoción y luego relajarte en la hostería campestre.",
     included: [
-      { text: "Ruta en cuatrimoto", icon: "Bike" },
-      { text: "Ingreso a charco natural", icon: "Bubbles" },
-      { text: "Piscina agua natural", icon: "WavesLadder" },
-      { text: "Almuerzo completo", icon: "Soup" }
+      { text: "Ruta en Cuatrimoto Básico (2 horas)", icon: "Bike" },
+      { text: "Ingreso a charco natural y cascada", icon: "Bubbles" },
+      { text: "Piscina de agua natural y zonas verdes", icon: "WavesLadder" },
+      { text: "Almuerzo campestre completo", icon: "Soup" },
+      { text: "Equipo de protección y póliza de seguro", icon: "ShieldCheck" }
     ],
     itinerary: [
-      { time: "1", activity: "Recepción y bienvenida", description: "" },
-      { time: "2", activity: "Preparación con la ropa adecuada", description: "" },
-      { time: "3", activity: "Inducción y técnica de manejo", description: "" },
-      { time: "4", activity: "Salida de la ruta", description: "" },
-      { time: "5", activity: "Almuerzo", description: "" },
-      { time: "6", activity: "Disfrute de charco, piscina y bar", description: "" },
-      { time: "7", activity: "Salida de la hosteria", description: "" }
+      { time: "1", activity: "Recepción y bienvenida", description: "Llegada a la hostería, registro y entrega de brazaletes" },
+      { time: "2", activity: "Inducción y técnica de manejo", description: "Práctica de seguridad y asignación de cuatrimotos" },
+      { time: "3", activity: "Ruta off-road en cuatrimoto", description: "Recorrido por senderos y baño en río María Parda" },
+      { time: "4", activity: "Almuerzo campestre", description: "Delicioso almuerzo tradicional en la hostería" },
+      { time: "5", activity: "Tarde de relax", description: "Disfrute libre de piscina natural, charco y bar" },
+      { time: "6", activity: "Cierre de jornada", description: "Despedida y retorno" }
     ],
     requirements: [
-      { text: "+16 años", icon: "CreditCard" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
+      { text: "+16 años para conducción", icon: "CreditCard" },
+      { text: "Menores con tutores legales como copilotos", icon: "Baby" },
+      { text: "Ropa cómoda, traje de baño y zapatos cerrados", icon: "Shirt" },
+      { text: "No estar bajo efectos de alcohol o sustancias", icon: "WineOff" }
     ],
     gallery: [
       "../img/dia de sol/1.jpg",
@@ -150,204 +90,6 @@ export const specialServices = [
       "../img/dia de sol/4.jpg",
       "../img/dia de sol/5.jpg",
       "../img/dia de sol/6.jpg"
-    ]
-  },
-  {
-    id: 3,
-    destinationId: "medellin",
-    category: "rafting",
-    name: "Rafting Rio Santo Domingo",
-    name2: "Rafting Rio Santo Domingo",
-    shortDescription: "Emoción y aventura en el río Santo Domingo. Perfecto para grupos que buscan diversión acuática y trabajo en equipo.",
-    price: "138.000",
-    individualPrice: "517.000",
-    price2: "Ruta 2 o 4",
-    individual: "Valor por persona SOLO RAFTING",
-    capacidad: "6 personas",
-    pareja: "Ruta a elegir",
-    duration: "2 Horas",
-    difficulty: "Intermedio",
-    toursPermitidos: [2, 4],
-    servicePermitidos: [1, 2, 4, 5],
-    image: "img/rafting/3.jpg",
-    features: [
-      { text: "Equipo de seguridad incluido", icon: "Shield" },
-      { text: "Snack de frutas", icon: "Cherry" },
-      { text: "Avistamiento de fauna", icon: "Bird" },
-      { text: "Rio cristalino", icon: "Bubbles" },
-      { text: "Ruta en cuatrimoto", icon: "Bike" }
-    ],
-    fullDescription: "¿Listo para una aventura acuática inolvidable? Únete a nuestro tour de Rafting en el río Santo Domingo, donde la emoción y la adrenalina se combinan con la belleza natural de la región. Nuestros guías expertos te llevarán a través de rápidos emocionantes, garantizando tu seguridad mientras disfrutas del paisaje. No se requiere experiencia previa, solo ganas de divertirte y vivir una aventura única en el agua.",
-    included: [
-      { text: "Cuatrimoto 200cc automática", icon: "Bike" },
-      { text: "Casco certificado DOT", icon: "ShieldCheck" },
-      { text: "Equipo de protección completo", icon: "Users" },
-      { text: "Póliza de seguro básica", icon: "Shield" },
-      { text: "Fotos en lugares icónicos del municipio", icon: "Camera" }
-    ],
-    itinerary: [
-      { time: "1", activity: "Recepción y bienvenida", description: "Llegada al centro, registro y firma de documentos" },
-      { time: "2", activity: "Briefing de seguridad", description: "Instrucciones básicas y técnicas de navegación segura" },
-      { time: "3", activity: "Inicio de ruta y descenso", description: "Recorrido guiado por rápidos clase II y III" },
-      { time: "4", activity: "Refrescante baño", description: "Hermoso charco lleno de naturaleza y vida" },
-      { time: "5", activity: "Snacks", description: "Snacks de frutas de la región" }
-    ],
-    requirements: [
-      { text: "+8 años", icon: "CreditCard" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
-    ],
-    gallery: [
-      "img/rafting/1.jpg",
-      "img/rafting/2.jpg",
-      "img/rafting/4.jpg",
-      "img/rafting/5.jpg"
-    ]
-  },
-  {
-    id: 4,
-    destinationId: "medellin",
-    category: "parapente",
-    name: "Parapente Cañón de Cocorná",
-    name2: "Parapente",
-    shortDescription: "Sobrevuela por uno de los paisajes más hermosos del oriente antioqueño a 800m de altura.",
-    price: "160.000",
-    price2: "198.000",
-    individualPrice: "160.000",
-    individual: "Vuelo sin fotos",
-    capacidad: "max 1 persona",
-    pareja: "Vuelo con fotos y videos",
-    duration: "15 minutos",
-    difficulty: "Avanzado",
-    toursPermitidos: [2, 4, 5],
-    servicePermitidos: [1, 2, 3, 5],
-    image: "../img/parapente/portada.jpg",
-    features: [
-      { text: "Equipo de seguridad incluido", icon: "Shield" },
-      { text: "2 Cascadas", icon: "Droplet" },
-      { text: "Contenido GoPro", icon: "Camera" },
-      { text: "800m de altura", icon: "Cloudy" }
-    ],
-    fullDescription: "Experimenta la emoción de volar a más de 800m de altura sobre el impresionante cañón de Cocorná en Antioquia. Disfruta de vistas naturales hermosas y descubre nuestras dos cascadas emblemáticas.",
-    included: [
-      { text: "Vuelo biplaza con instructor certificado", icon: "UserCheck" },
-      { text: "Casco certificado y arnés", icon: "ShieldCheck" },
-      { text: "Póliza de seguro básica", icon: "Shield" },
-      { text: "Fotos y video GoPro opcional", icon: "Camera" }
-    ],
-    itinerary: [
-      { time: "1", activity: "Recepción y bienvenida", description: "Llegada al centro, registro y firma de documentos" },
-      { time: "2", activity: "Briefing de seguridad", description: "Instrucciones de despegue y aterrizaje" },
-      { time: "3", activity: "Inicio de vuelo", description: "Sobrevuelo sobre el cañón" }
-    ],
-    requirements: [
-      { text: "Edad mínima de vuelo: 8 años", icon: "Shield" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
-    ],
-    gallery: [
-      "../img/parapente/1.jpg",
-      "../img/parapente/2.jpg",
-      "../img/parapente/3.jpg",
-      "../img/parapente/4.mp4"
-    ]
-  },
-  {
-    id: 5,
-    destinationId: "medellin",
-    category: "hotel",
-    name: "Hotel Campestre",
-    name2: "Hotel campestre",
-    shortDescription: "Un espacio para relajarse y disfrutar de la naturaleza. Perfecto para desconectar y recargar energías.",
-    price: "198.000",
-    price2: "Ruta 2 o 4",
-    individual: "Precio por persona",
-    individualPrice: "198.000",
-    pareja: "Ruta a elegir",
-    duration: "2 Días y 1 Noche",
-    difficulty: "Fácil",
-    toursPermitidos: [2, 4, 5],
-    servicePermitidos: [1, 2, 3, 4],
-    image: "../img/hotel/portada.jpg",
-    features: [
-      { text: "Cama Queen", icon: "Shield" },
-      { text: "8 piscinas de agua natural", icon: "Shield" },
-      { text: "Jacuzzi al aire libre", icon: "Shield" },
-      { text: "Alimentación completa", icon: "Shield" }
-    ],
-    fullDescription: "Combina tus rutas off-road con una estancia relajante en un hotel campestre rodeado de naturaleza, piscinas de agua fresca y alta gastronomía local.",
-    included: [
-      { text: "Alojamiento 1 noche", icon: "Home" },
-      { text: "Alimentación completa", icon: "Soup" },
-      { text: "Uso de piscinas y zonas húmedas", icon: "WavesLadder" },
-      { text: "Póliza de seguro básica", icon: "Shield" }
-    ],
-    itinerary: [
-      { time: "1", activity: "Check-in y bienvenida", description: "Llegada al hotel y entrega de habitación" },
-      { time: "2", activity: "Ruta off-road elegida", description: "Salida en cuatrimoto o buggy" },
-      { time: "3", activity: "Regreso y descanso", description: "Piscina, cena y jacuzzi" }
-    ],
-    requirements: [
-      { text: "+16 años", icon: "CreditCard" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa cómoda y zapatos cerrados", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
-    ],
-    gallery: [
-      "../img/hotel/1.jpg",
-      "../img/hotel/2.jpg",
-      "../img/hotel/3.jpg",
-      "../img/hotel/4.mp4"
-    ]
-  },
-  {
-    id: 6,
-    destinationId: "medellin",
-    category: "torrentismo",
-    name: "Torrentismo en Cascadas",
-    name2: "Torrentismo",
-    shortDescription: "Desciende por vertiginosas cascadas en medio de cañones y formaciones rocosas.",
-    price: "198.000",
-    price2: "Ruta 2 o 4",
-    individual: "Precio por persona",
-    individualPrice: "198.000",
-    pareja: "Ruta a elegir",
-    duration: "4 Horas",
-    difficulty: "Intermedio",
-    toursPermitidos: [2, 4, 5],
-    servicePermitidos: [1, 2, 3, 4, 5],
-    image: "../img/torrentismo/2.jpg",
-    features: [
-      { text: "Descenso de 35 metros", icon: "Shield" },
-      { text: "Equipo técnico homologado", icon: "ShieldCheck" },
-      { text: "Guías certificados", icon: "UserCheck" },
-      { text: "Cascada cristalina", icon: "Droplets" }
-    ],
-    fullDescription: "Siente el agua correr con fuerza mientras desciendes en rapel por impresionantes cascadas naturales. Una experiencia de aventura extrema con los más altos estándares de seguridad.",
-    included: [
-      { text: "Arnés y casco certificado", icon: "ShieldCheck" },
-      { text: "Cuerdas y descensores profesionales", icon: "Shield" },
-      { text: "Guía de aventura vertical", icon: "UserCheck" },
-      { text: "Póliza de seguro básica", icon: "FileText" }
-    ],
-    itinerary: [
-      { time: "1", activity: "Recepción y charla técnica", description: "Ajuste de arnés y práctica previa" },
-      { time: "2", activity: "Aproximación a la cascada", description: "Caminata ecológica por sendero" },
-      { time: "3", activity: "Descenso por el torrente", description: "Rapel en la cascada" },
-      { time: "4", activity: "Baño y retorno", description: "Regreso al campamento base" }
-    ],
-    requirements: [
-      { text: "+14 años", icon: "CreditCard" },
-      { text: "Menores con tutores legales", icon: "Baby" },
-      { text: "Ropa para mojar y calzado con buen agarre", icon: "Shirt" },
-      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
-    ],
-    gallery: [
-      "../img/torrentismo/1.jpg",
-      "../img/torrentismo/2.jpg",
-      "../img/torrentismo/3.jpg"
     ]
   }
 ];
@@ -510,6 +252,289 @@ export const tours = [
       "../img/nivel 4 buggy/1.webp",
       "../img/nivel 4 buggy/2.webp",
       "../img/nivel 4 buggy/3.mp4"
+    ]
+  },
+  {
+    id: 15,
+    destinationId: "medellin",
+    category: "parapente",
+    name: "Parapente Cañón de Cocorná",
+    shortDescription: "Sobrevuela por uno de los paisajes más hermosos del oriente antioqueño a 800m de altura sobre el cañón y cascadas.",
+    price: "160.000",
+    priceUSD: 40,
+    price2: "198.000",
+    individual: "Vuelo individual",
+    pareja: "Vuelo con fotos HD y video",
+    capacidad: "Máx. 1 persona por vuelo",
+    duration: "15 - 20 minutos",
+    difficulty: "Intermedio",
+    image: "../img/parapente/portada.jpg",
+    features: [
+      { text: "800m de altura sobre el cañón", icon: "Cloudy" },
+      { text: "Vistas a 2 cascadas emblemáticas", icon: "Droplets" },
+      { text: "Piloto biplaza certificado", icon: "UserCheck" },
+      { text: "Fotos y video GoPro", icon: "Camera" }
+    ],
+    fullDescription: "Experimenta la emoción inigualable de volar a más de 800m de altura sobre el impresionante cañón de Cocorná en Antioquia. Disfruta de vistas naturales majestuosas, siente la brisa termal y descubre dos cascadas emblemáticas desde el aire con instructores certificados de amplia trayectoria.",
+    included: [
+      { text: "Vuelo biplaza con instructor profesional", icon: "UserCheck" },
+      { text: "Casco certificado y arnés homologado", icon: "ShieldCheck" },
+      { text: "Póliza de seguro básica de vuelo", icon: "FileText" },
+      { text: "Briefing y charla técnica previa", icon: "ClipboardList" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Recepción y bienvenida", description: "Llegada al punto de encuentro, registro y firma de póliza" },
+      { time: "2", activity: "Briefing de seguridad", description: "Instrucciones de despegue y posición en el aire" },
+      { time: "3", activity: "Despegue y sobrevuelo", description: "Vuelo termodinámico sobre el cañón y cascadas" },
+      { time: "4", activity: "Aterrizaje suave", description: "Llegada al área de aterrizaje y entrega de material digital" }
+    ],
+    requirements: [
+      { text: "Edad mínima: 8 años", icon: "Baby" },
+      { text: "Menores con autorización de tutores legales", icon: "CreditCard" },
+      { text: "Ropa cómoda y calzado deportivo cerrado", icon: "Shirt" },
+      { text: "No estar bajo efectos de alcohol o sustancias", icon: "WineOff" }
+    ],
+    gallery: [
+      "../img/parapente/1.jpg",
+      "../img/parapente/2.jpg",
+      "../img/parapente/3.jpg"
+    ]
+  },
+  {
+    id: 16,
+    destinationId: "medellin",
+    category: "kayak",
+    name: "Rafting Río Santo Domingo",
+    shortDescription: "Adrenalina en los rápidos cristalinos del río Santo Domingo. Aventura acuática, trabajo en equipo y cañones verdes.",
+    price: "138.000",
+    priceUSD: 35,
+    price2: "180.000",
+    individual: "Precio por persona",
+    pareja: "Tarifa por pareja",
+    capacidad: "Grupos de hasta 6 personas por balsa",
+    duration: "2.5 Horas",
+    difficulty: "Intermedio",
+    image: "../img/rafting/1.jpg",
+    features: [
+      { text: "Rápidos clase II y III", icon: "Waves" },
+      { text: "Agua cristalina de vertiente", icon: "Droplets" },
+      { text: "Guías certificados en aguas bravas", icon: "UserCheck" },
+      { text: "Snack de frutas tropicales", icon: "Sandwich" }
+    ],
+    fullDescription: "¿Listo para una aventura acuática inolvidable? Únete a nuestro descenso en Rafting por el río Santo Domingo, donde la emoción y la adrenalina se combinan con la belleza natural de la selva virgen antioqueña. Navega rápidos emocionantes clase II y III con total seguridad.",
+    included: [
+      { text: "Balsa homologada y remos ergonómicos", icon: "Waves" },
+      { text: "Chaleco salvavidas de alto impacto y casco", icon: "ShieldCheck" },
+      { text: "Guía profesional certificado en rescate acuático", icon: "UserCheck" },
+      { text: "Snack de frutas de temporada", icon: "Sandwich" },
+      { text: "Póliza de asistencia médica y seguro", icon: "FileText" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Recepción y equipamiento", description: "Llegada al punto base, colocación de chalecos y cascos" },
+      { time: "2", activity: "Instrucción de remado y seguridad", description: "Comandos de voz y técnicas de maniobra en rápidos" },
+      { time: "3", activity: "Descenso por el cañón", description: "Recorrido guiado de rápidos clase II y III" },
+      { time: "4", activity: "Charco natural y snack", description: "Pausa en piscina natural para baño y frutas" },
+      { time: "5", activity: "Retorno al campamento", description: "Desembarque y traslado al punto de inicio" }
+    ],
+    requirements: [
+      { text: "Edad mínima: 8 años", icon: "Baby" },
+      { text: "Saber nadar o tener confianza en el agua", icon: "Waves" },
+      { text: "Ropa para mojar y calzado cerrado con agarre", icon: "Shirt" },
+      { text: "No estar bajo efectos de alcohol o sustancias", icon: "WineOff" }
+    ],
+    gallery: [
+      "../img/rafting/1.jpg",
+      "../img/rafting/2.jpg",
+      "../img/rafting/4.jpg",
+      "../img/rafting/5.jpg"
+    ]
+  },
+  {
+    id: 17,
+    destinationId: "medellin",
+    category: "torrentismo",
+    name: "Torrentismo en Cascadas",
+    shortDescription: "Desciende por vertiginosas cascadas de 35 metros en medio de cañones y formaciones rocosas naturales.",
+    price: "198.000",
+    priceUSD: 50,
+    price2: "250.000",
+    individual: "Precio por persona",
+    pareja: "Tarifa por pareja",
+    capacidad: "Máx. 8 personas",
+    duration: "4 Horas",
+    difficulty: "Intermedio",
+    image: "../img/torrentismo/2.jpg",
+    features: [
+      { text: "Descenso en rapel de 35 metros", icon: "Mountain" },
+      { text: "Equipo técnico homologado", icon: "ShieldCheck" },
+      { text: "Guías certificados en aventura vertical", icon: "UserCheck" },
+      { text: "Cascadas cristalinas en cañón", icon: "Droplets" }
+    ],
+    fullDescription: "Siente el poder del agua mientras desciendes en rapel por impresionantes cascadas naturales rodeadas de densa vegetación tropical. Una experiencia de aventura vertical con los más altos estándares de seguridad internacional.",
+    included: [
+      { text: "Arnés pélvico y casco homologado", icon: "ShieldCheck" },
+      { text: "Cuerdas dinámicas y descensores profesionales", icon: "Shield" },
+      { text: "Guía profesional de montaña y rescate vertical", icon: "UserCheck" },
+      { text: "Póliza de seguro básica contra accidentes", icon: "FileText" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Charla técnica y equipamiento", description: "Ajuste de arnés, casco y práctica en pared seca" },
+      { time: "2", activity: "Caminata ecológica de aproximación", description: "Sendero por el bosque húmedo tropical hacia la cumbre" },
+      { time: "3", activity: "Descenso por la cascada", description: "Rapel emocionante a través del flujo de agua" },
+      { time: "4", activity: "Baño en piscina natural y regreso", description: "Tiempo libre en el charco y retorno al campamento base" }
+    ],
+    requirements: [
+      { text: "Edad mínima: 14 años", icon: "CreditCard" },
+      { text: "Menores acompañados por tutores legales", icon: "Baby" },
+      { text: "Ropa de secado rápido y calzado con suela antideslizante", icon: "Shirt" },
+      { text: "No estar bajo efectos de alcohol o drogas", icon: "WineOff" }
+    ],
+    gallery: [
+      "../img/torrentismo/1.jpg",
+      "../img/torrentismo/2.jpg",
+      "../img/torrentismo/3.jpg"
+    ]
+  },
+  {
+    id: 18,
+    destinationId: "medellin",
+    category: "city-tour",
+    name: "Tour Comuna 13: Graffiti & Transformación",
+    shortDescription: "Explora las icónicas escaleras eléctricas, murales de arte urbano, shows de breakdance y la historia de superación de Medellín.",
+    price: "70.000",
+    priceUSD: 18,
+    price2: "130.000",
+    individual: "Tour individual",
+    pareja: "Tour pareja",
+    capacidad: "Máx. 15 personas",
+    duration: "4 Horas",
+    difficulty: "Fácil",
+    image: "../img/tours/comuna_13.jpeg",
+    features: [
+      { text: "Escaleras eléctricas al aire libre", icon: "Zap" },
+      { text: "Galería de graffiti urbano", icon: "Eye" },
+      { text: "Show de breakdance en vivo", icon: "Users" },
+      { text: "Helado artesanal de mango biche", icon: "Sandwich" }
+    ],
+    fullDescription: "Descubre la inspiradora historia de resiliencia y transformación social de la Comuna 13 de Medellín. Acompañado por guías locales apasionados, recorrerás los coloridos murales callejeros, disfrutarás del talento juvenil en freestyle y breakdance, subirás las emblemáticas escaleras eléctricas y saborearás la auténtica gastronomía barrial con vistas panorámicas de la ciudad.",
+    included: [
+      { text: "Guía local experto en historia comunitaria", icon: "UserCheck" },
+      { text: "Acceso a escaleras eléctricas urbanas", icon: "Zap" },
+      { text: "Show de artistas locales de hip-hop y danza", icon: "Users" },
+      { text: "Helado artesanal tradicional de la comuna", icon: "Sandwich" },
+      { text: "Póliza de asistencia al viajero", icon: "FileText" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Punto de encuentro y bienvenida", description: "Estación de Metro San Javier e introducción histórica" },
+      { time: "2", activity: "Recorrido por las escaleras eléctricas", description: "Ascenso por los viaductos y miradores panorámicos" },
+      { time: "3", activity: "Ruta del graffiti y muralismo", description: "Interpretación artística de la memoria y la esperanza barrial" },
+      { time: "4", activity: "Espectáculo cultural y degustación", description: "Breakdance en vivo y tiempo libre para fotos y café" }
+    ],
+    requirements: [
+      { text: "Apto para todas las edades", icon: "Baby" },
+      { text: "Zapatos cómodos para caminar en subida", icon: "Shirt" },
+      { text: "Protección solar e hidratación", icon: "Shield" },
+      { text: "Cámara o smartphone con batería llena", icon: "Camera" }
+    ],
+    gallery: [
+      "../img/tours/comuna_13.jpeg"
+    ]
+  },
+  {
+    id: 19,
+    destinationId: "medellin",
+    category: "city-tour",
+    name: "Tour Guatapé & Piedra del Peñol",
+    shortDescription: "Paseo en lancha por el embalse, ascenso a la majestuosa Piedra del Peñol, visita al Alto del Chocho con llamas y calles de zócalos coloridos.",
+    price: "120.000",
+    priceUSD: 30,
+    price2: "230.000",
+    individual: "Tour individual completo",
+    pareja: "Tour para dos personas",
+    capacidad: "Máx. 20 personas",
+    duration: "Día Completo (10 horas)",
+    difficulty: "Moderado",
+    image: "../img/tours/guatape.jpeg",
+    features: [
+      { text: "Ascenso a la Piedra del Peñol", icon: "Mountain" },
+      { text: "Paseo en lancha por el embalse", icon: "Waves" },
+      { text: "Alto del Chocho (Llamas y Pandebono)", icon: "Trees" },
+      { text: "Pueblo de los zócalos y colores", icon: "Eye" },
+      { text: "Almuerzo típico antioqueño incluido", icon: "Sandwich" }
+    ],
+    fullDescription: "Una excursión imperdible al Oriente antioqueño. Conoce la imponente Piedra del Peñol con sus más de 700 escalones hacia una de las 10 mejores vistas del mundo. Navega en lancha por el gigantesco embalse, haz una parada campestre en el Alto del Chocho para interactuar con llamas andinas y saborear pandebono caliente recién horneado, y déjate maravillar por las pintorescas calles adornadas con zócalos artesanales en Guatapé.",
+    included: [
+      { text: "Transporte ida y regreso en bus climatizado", icon: "Truck" },
+      { text: "Paseo panorámico en lancha privada por el embalse", icon: "Waves" },
+      { text: "Almuerzo típico tradicional (Bandeja Paisa o trucha)", icon: "Sandwich" },
+      { text: "Parada en el Alto del Chocho con refrigerio", icon: "Trees" },
+      { text: "Guía turístico profesional bilingüe", icon: "UserCheck" },
+      { text: "Seguro de viaje integral", icon: "FileText" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Salida desde Medellín", description: "Ruta escénica por las montañas del Oriente" },
+      { time: "2", activity: "Parada campestre en Alto del Chocho", description: "Fotos con llamas, chocolate y pandebono tradicional" },
+      { time: "3", activity: "Llegada al Peñol y navegación", description: "Paseo en lancha por las islas y haciendas del embalse" },
+      { time: "4", activity: "La Piedra del Peñol", description: "Tiempo libre para subir los escalones y admirar el mirador 360°" },
+      { time: "5", activity: "Guatapé, Zócalos y Plaza de los Zócalos", description: "Almuerzo típico, recorrido guiado peatonal y compras artesanales" },
+      { time: "6", activity: "Retorno a Medellín", description: "Regreso cómodo en horas de la tarde" }
+    ],
+    requirements: [
+      { text: "Apto para toda la familia", icon: "Baby" },
+      { text: "Ropa cómoda, abrigo ligero y calzado deportivo", icon: "Shirt" },
+      { text: "Protector solar y sombrero o gorra", icon: "Shield" },
+      { text: "Boleto de ascenso al Peñol opcional in situ", icon: "FileText" }
+    ],
+    gallery: [
+      "../img/tours/guatape.jpeg"
+    ]
+  },
+  {
+    id: 20,
+    destinationId: "medellin",
+    category: "city-tour",
+    name: "Tour Ruta del Café Tradicional",
+    shortDescription: "Sumérgete en la cultura cafetera antioqueña en una auténtica finca campesina: recolección, proceso de beneficio, tueste y catación profesional.",
+    price: "140.000",
+    priceUSD: 35,
+    price2: "270.000",
+    individual: "Tour individual con catación",
+    pareja: "Tour de pareja con catación",
+    capacidad: "Máx. 12 personas",
+    duration: "5 Horas",
+    difficulty: "Fácil",
+    image: "../img/tours/ruta_del_cafe.jpeg",
+    features: [
+      { text: "Finca cafetera tradicional auténtica", icon: "Trees" },
+      { text: "Taller de recolección y vestido campesino", icon: "Shirt" },
+      { text: "Proceso de despulpado, secado y tueste", icon: "Flame" },
+      { text: "Catación sensorial de cafés especiales", icon: "Coffee" }
+    ],
+    fullDescription: "Siente el aroma y la magia del mejor café del mundo en una hacienda cafetera familiar rodeada de montañas verdes en Antioquia. Vístete con el poncho, sombrero y canasto campesino, recolecta granos maduros directamente del cafetal, aprende los secretos del despulpado y tueste artesanal, y finaliza con una deliciosa sesión de catación sensorial guiada por un barista profesional.",
+    included: [
+      { text: "Transporte ida y regreso desde Medellín", icon: "Truck" },
+      { text: "Recorrido guiado por el cafetal y sendero ecológico", icon: "Trees" },
+      { text: "Atuendo típico campesino para la recolección", icon: "Shirt" },
+      { text: "Taller demostrativo de tueste y molienda", icon: "Flame" },
+      { text: "Catación guiada de diferentes variedades de café especial", icon: "Coffee" },
+      { text: "Snack típico campesino y agua de panela con queso", icon: "Sandwich" },
+      { text: "Póliza de asistencia médica", icon: "FileText" }
+    ],
+    itinerary: [
+      { time: "1", activity: "Llegada a la finca cafetera", description: "Bienvenida con café recién filtrado y presentación del caficultor" },
+      { time: "2", activity: "Caminata y recolección en el cafetal", description: "Inducción botánica, variedades arábicas y cosecha manual" },
+      { time: "3", activity: "Beneficio y desmucilaginado", description: "Explicación del proceso húmedo, secado al sol y trilla" },
+      { time: "4", activity: "Tostión y molienda en vivo", description: "Aprende los perfiles de tueste y desarrollo de aromas" },
+      { time: "5", activity: "Catación profesional y refrigerio", description: "Degustación de métodos de filtrado y snack campesino" }
+    ],
+    requirements: [
+      { text: "+6 años", icon: "Baby" },
+      { text: "Pantalón largo y calzado cerrado para caminar en campo", icon: "Shirt" },
+      { text: "Repelente contra insectos y protector solar", icon: "Shield" },
+      { text: "Ganas de aprender y degustar café de especialidad", icon: "Coffee" }
+    ],
+    gallery: [
+      "../img/tours/ruta_del_cafe.jpeg"
     ]
   },
   // Cartagena

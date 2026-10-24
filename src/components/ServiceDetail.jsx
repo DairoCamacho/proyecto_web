@@ -647,42 +647,52 @@ const ServiceDetail = () => {
           showBookingBar ? "visible" : ""
         }`}
       >
-        <div className="glass-overlay border-t-2 border-[#071925]">
-          <div className="container mx-auto px-3 md:px-4 py-2 md:py-3">
-            <div className="flex items-center justify-between gap-2 md:gap-4">
-              <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
-                <div className="min-w-0 flex-1">
-                  <h3
-                    className="text-white font-black text-xs md:text-base truncate"
-                    style={{
-                      fontFamily: "Teko, sans-serif",
-                      letterSpacing: "0.05em"
-                    }}
-                  >
-                    {service.name}
-                  </h3>
-                  <div className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs text-gray-400">
-                    <Clock className="w-3 h-3 md:w-3.5 md:h-3.5 flex-shrink-0" />
-                    <span className="truncate">{service.duration}</span>
-                  </div>
-                </div>
-                <div className="hidden sm:flex items-baseline gap-1 md:gap-2">
-                  <span
-                    className="text-[#FF5404] font-black text-base md:text-xl whitespace-nowrap"
-                    style={{ fontFamily: "Teko, sans-serif" }}
-                  >
-                    {formatPrice(service.price)}
-                  </span>
+        <div className="bg-black/95 backdrop-blur-xl border-t-2 border-[#FF5404]/50 shadow-[0_-8px_30px_rgba(0,0,0,0.8)]">
+          <div className="container mx-auto px-3 md:px-6 py-2.5 md:py-3">
+            <div className="flex items-center justify-between gap-2 md:gap-6">
+              
+              {/* Izquierda: Info de la actividad */}
+              <div className="min-w-0 flex-1 sm:w-1/3">
+                <h3
+                  className="text-white font-black text-xs sm:text-base md:text-lg truncate leading-tight uppercase"
+                  style={{
+                    fontFamily: "Teko, sans-serif",
+                    letterSpacing: "0.05em"
+                  }}
+                >
+                  {service.name}
+                </h3>
+                <div className="flex items-center gap-1 text-[10px] md:text-xs text-gray-400">
+                  <Clock className="w-3 h-3 text-[#FF5404] flex-shrink-0" />
+                  <span className="truncate">{service.duration}</span>
                 </div>
               </div>
-              <Button
-                onClick={handleReservation}
-                className="glass-overlay border-2 border-[#071925] text-white hover:border-[#19DB07]  hover:bg-transparent px-3 md:px-6 py-2 md:py-2.5 text-xs md:text-sm font-black rounded-lg transition-all duration-300 whitespace-nowrap flex-shrink-0"
-                style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.1em" }}
-              >
-                <MessageCircle className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
-                <span className="hidden md:inline">RESERVAR</span>
-              </Button>
+
+              {/* Centro: Botón RESERVAR Grande, Centrado y Llamativo */}
+              <div className="flex justify-center flex-shrink-0 sm:w-1/3">
+                <Button 
+                  onClick={handleReservation}
+                  className="bg-gradient-to-r from-[#FF5404] via-[#FF3B00] to-[#E52922] hover:from-[#FF6B26] hover:to-[#FF1E14] text-white font-black py-2 sm:py-3 md:py-3.5 px-4 sm:px-8 md:px-12 text-sm sm:text-lg md:text-xl rounded-xl shadow-[0_0_20px_rgba(255,84,4,0.6)] hover:shadow-[0_0_30px_rgba(255,84,4,0.95)] transition-all duration-300 flex items-center justify-center gap-2 border-2 border-white/50 tracking-wider uppercase transform hover:scale-105 cursor-pointer whitespace-nowrap"
+                  style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.12em" }}
+                >
+                  <MessageCircle className="h-4 w-4 md:h-5 md:w-5 animate-pulse" />
+                  <span>RESERVAR</span>
+                </Button>
+              </div>
+
+              {/* Derecha: Precio */}
+              <div className="text-right flex-shrink-0 sm:w-1/3">
+                <div className="hidden sm:block text-[10px] md:text-xs text-gray-400 uppercase tracking-wider font-bold">
+                  Precio
+                </div>
+                <div
+                  className="text-[#FF5404] font-black text-base sm:text-xl md:text-2xl leading-none whitespace-nowrap"
+                  style={{ fontFamily: "Teko, sans-serif" }}
+                >
+                  {formatPrice(service.price)}
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
@@ -1167,22 +1177,12 @@ const ServiceDetail = () => {
               ¿LISTO PARA LA AVENTURA?
             </h3>
             <p
-              className="text-sm md:text-lg lg:text-xl text-white/95 mb-5 md:mb-8 font-bold max-w-2xl mx-auto px-2"
+              className="text-sm md:text-lg lg:text-xl text-white/95 font-bold max-w-2xl mx-auto px-2"
               style={{ fontFamily: "Barlow, sans-serif" }}
             >
               No esperes más. La adrenalina te está llamando. Reserva ahora y vive la
               experiencia más extrema de tu vida.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4 px-2">
-              <Button
-                onClick={handleReservation}
-                className="w-full sm:w-auto glass-overlay border-2 border-[#071925] text-white hover:border-[#19DB07] px-8 md:px-12 py-4 md:py-6 text-base md:text-xl  rounded-xl transform hover:scale-110 transition-all duration-300 shadow-2xl group"
-                style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.1em" }}
-              >
-                <MessageCircle className="h-5 w-5 md:h-6 md:h-6 mr-2 md:mr-3 group-hover:rotate-12 transition-transform" />
-                RESERVAR AHORA
-              </Button>
-            </div>
           </div>
         </div>
       </div>

@@ -160,7 +160,8 @@ const ServiceSection = () => {
           </motion.div>
 
           {/* Cards con scroll reveal */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 lg:gap-7 max-w-5xl mx-auto">
+          {/* Cards con scroll reveal */}
+          <div className="grid grid-cols-1 gap-6 md:gap-8 max-w-2xl mx-auto">
             {specialServices.map((service, index) => (
               <motion.div
                 key={service.id}
@@ -174,21 +175,21 @@ const ServiceSection = () => {
                 }}
                 variants={cardVariants}
                 whileHover={{ 
-                  scale: 1.03,
+                  scale: 1.02,
                   transition: { duration: 0.3 }
                 }}
               >
                 <Card className="group service-card overflow-hidden h-full">
                   <CardHeader className="p-0 relative">
                     <motion.div 
-                      className="h-48 md:h-52 overflow-hidden relative"
+                      className="h-56 md:h-64 overflow-hidden relative"
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.4 }}
                     >
                       <img
                         src={service.image}
                         alt={service.name}
-                        className="w-full h-full object-cover object-contain transition-transform duration-700 group-hover:scale-110"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
                       <Badge
@@ -201,17 +202,17 @@ const ServiceSection = () => {
                         {service.difficulty.toUpperCase()}
                       </Badge>
                       <h3
-                        className="absolute bottom-3 left-3 md:bottom-4 md:left-4 text-2xl md:text-2xl lg:text-3xl font-black text-white"
+                        className="absolute bottom-3 left-3 md:bottom-4 md:left-4 text-2xl md:text-3xl font-black text-white"
                         style={{ fontFamily: "Black Ops One, sans-serif", textShadow: '2px 2px 8px rgba(0,0,0,0.8)' }}
                       >
-                        {service.name} + Cuatrimotos
+                        {service.name.toLowerCase().includes("cuatrimoto") ? service.name : `${service.name} + Cuatrimotos`}
                       </h3>
                     </motion.div>
                   </CardHeader>
 
-                  <CardContent className="p-4 md:p-5">
+                  <CardContent className="p-5 md:p-6">
                     <motion.p
-                      className="text-sm md:text-sm text-gray-300 mb-4 md:mb-5 font-medium leading-relaxed"
+                      className="text-sm md:text-base text-gray-300 mb-4 md:mb-5 font-medium leading-relaxed"
                       style={{ fontFamily: "Barlow, sans-serif" }}
                       initial={{ opacity: 0 }}
                       whileInView={{ opacity: 1 }}
@@ -221,7 +222,7 @@ const ServiceSection = () => {
                       {service.shortDescription}
                     </motion.p>
                     
-                    <ul className="space-y-1.5 mb-4 md:mb-5">
+                    <ul className="space-y-2 mb-5 md:mb-6">
                       {service.features.map((feature, i) => (
                         <motion.li
                           key={i}
@@ -233,7 +234,7 @@ const ServiceSection = () => {
                             margin: "150px 0px"
                           }}
                           variants={featureVariants}
-                          className="flex items-center gap-2 text-xs md:text-sm text-gray-200 bg-[#071925]/10 border-l-4 border-[#071925] p-2 hover:translate-x-1 transition-all"
+                          className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200 bg-[#071925]/20 border-l-4 border-[#FF5404] p-2.5 rounded-r hover:translate-x-1 transition-all"
                         >
                           <span className="font-medium" style={{ fontFamily: "Barlow, sans-serif" }}>
                             {typeof feature === 'string' ? feature : feature.text}
@@ -243,36 +244,35 @@ const ServiceSection = () => {
                     </ul>
 
                     <motion.div 
-                      className="grid grid-cols-2 gap-2 md:gap-3"
+                      className="grid grid-cols-2 gap-3 md:gap-4"
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: false, margin: "100px 0px" }}
                       transition={{ delay: 0.2, duration: 0.4 }}
                     >
                       <motion.div 
-                        className="p-2.5 md:p-3 text-center bg-[#071925]/20 border-2 border-[#071925]/50 rounded-lg"
+                        className="p-3 md:p-4 text-center bg-[#071925]/30 border-2 border-[#071925]/60 rounded-xl"
                         transition={{ duration: 0.2 }}
                       >
-                        <div className="text-xs text-[#FFFF] font-bold uppercase mb-0.5">
+                        <div className="text-xs text-gray-300 font-bold uppercase mb-1">
                           {service.individual}
                         </div>
                         <div
-                          className="text-2xl md:text-2xl text-white font-black"
+                          className="text-2xl md:text-3xl text-white font-black"
                           style={{ fontFamily: "Teko, sans-serif" }}
                         >
                           {formatPrice(service.price)}
                         </div>
                       </motion.div>
                       <motion.div 
-                        className="p-2.5 md:p-3 text-center bg-[#071925]/20 border-2 border-[#071925]/50 rounded-lg"
-  
+                        className="p-3 md:p-4 text-center bg-[#071925]/30 border-2 border-[#071925]/60 rounded-xl"
                         transition={{ duration: 0.2 }}
                       >
-                        <div className="text-xs text-[#FFF] font-bold uppercase mb-0.5">
+                        <div className="text-xs text-gray-300 font-bold uppercase mb-1">
                           {service.pareja}
                         </div>
                         <div
-                          className="text-2xl md:text-2xl text-white font-black"
+                          className="text-xl md:text-2xl text-[#FF5404] font-black"
                           style={{ fontFamily: "Teko, sans-serif" }}
                         >
                           {service.price2 && /[0-9]{2,}/.test(service.price2) ? formatPrice(service.price2) : service.price2}
@@ -281,33 +281,31 @@ const ServiceSection = () => {
                     </motion.div>
                   </CardContent>
 
-                  <CardFooter className="p-3 md:p-4 flex flex-col sm:flex-row gap-2 glass-overlay border-t border-[#FF4500]/20">
+                  <CardFooter className="p-4 md:p-6 flex flex-col items-center justify-center gap-3 glass-overlay border-t border-[#FF5404]/30">
                     <motion.div 
-                      className="w-full sm:w-1/2"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button
-                        onClick={() => viewServiceDetail(service.id)}
-                        className="w-full bg-transparent hover:bg-transparent hover:border-[#FF5404] hover:text-[#FF5404] text-white font-black py-3 md:py-4 text-xs md:text-sm transition-all duration-300 flex items-center justify-center gap-2 border-2 border-white/30"
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
-                      >
-                        <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" /> VER DETALLES
-                      </Button>
-                    </motion.div>
-                    <motion.div 
-                      className="w-full sm:w-1/2"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      className="w-full max-w-md mx-auto"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                     >
                       <Button
                         onClick={() => handleReservation(service)}
-                        className="w-full bg-transparent hover:bg-transparent hover:border-[#19DB07] hover:text-[#19DB07] text-white font-black py-3 md:py-4 text-xs md:text-sm transition-all duration-300 flex items-center justify-center gap-2 border-2 border-white/30"
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
+                        className="w-full bg-gradient-to-r from-[#FF5404] via-[#FF3B00] to-[#E52922] hover:from-[#FF6B26] hover:to-[#FF1E14] text-white font-black py-4 md:py-5 text-xl md:text-2xl rounded-xl shadow-[0_0_25px_rgba(255,84,4,0.6)] hover:shadow-[0_0_35px_rgba(255,84,4,0.9)] transition-all duration-300 flex items-center justify-center gap-3 border-2 border-white/40 tracking-wider uppercase"
+                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: "0.12em" }}
                       >
-                        <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4" /> RESERVAR
+                        <MessageCircle className="h-6 w-6 animate-pulse" />
+                        <span>RESERVAR COMBO AHORA</span>
                       </Button>
                     </motion.div>
+
+                    <button
+                      type="button"
+                      onClick={() => viewServiceDetail(service.id)}
+                      className="inline-flex items-center gap-1.5 text-xs md:text-sm text-gray-300 hover:text-white font-semibold transition-colors duration-200 py-1 px-3 rounded-lg hover:bg-white/10"
+                      style={{ fontFamily: "Barlow, sans-serif" }}
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#FF5404]" />
+                      <span>Ver itinerario y detalles completos</span>
+                    </button>
                   </CardFooter>
                 </Card>
               </motion.div>

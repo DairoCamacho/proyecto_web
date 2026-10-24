@@ -25,8 +25,10 @@ import ModalBuggy from "./ModalBuggy";
 const categories = [
   { id: "all", label: "Todas las actividades", emoji: "⚡" },
   { id: "cuatrimoto", label: "Cuatrimotos", emoji: "🏍️" },
+  { id: "city-tour", label: "City Tours & Cultura", emoji: "🎨" },
   { id: "parapente", label: "Parapente / Vuelo", emoji: "🪂" },
-  { id: "kayak", label: "Kayak & Acuáticos", emoji: "🚣" }
+  { id: "kayak", label: "Ríos & Acuáticos", emoji: "🚣" },
+  { id: "torrentismo", label: "Torrentismo", emoji: "🧗" }
 ];
 
 // Colores representativos por destino para efectos interactivos
@@ -117,7 +119,9 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
 
       // Filtro de categoría
       const matchesCat =
-        selectedCategory === "all" || tour.category === selectedCategory;
+        selectedCategory === "all" ||
+        tour.category === selectedCategory ||
+        (selectedCategory === "kayak" && (tour.category === "kayak" || tour.category === "rafting"));
 
       // Filtro de búsqueda
       const q = searchQuery.trim().toLowerCase();
