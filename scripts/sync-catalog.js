@@ -700,7 +700,8 @@ async function main() {
     }
   }
 
-  if (toursResult.source === 'google') {
+  const toursCsvHasAllPricingColumns = toursResult.content.includes('priceForCouplesUSD') && toursResult.content.includes('priceForCouplesEUR');
+  if (toursResult.source === 'google' && toursCsvHasAllPricingColumns) {
     safeBackupWrite('catalogo_actividades_template.csv', toursResult.content);
   }
   if (combosResult.source === 'google' && hasRealCombos && comboErrors.length === 0) {
