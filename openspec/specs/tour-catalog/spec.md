@@ -6,7 +6,7 @@ Gestionar la visualización y consulta de la oferta de tours y rutas en cuatrimo
 ## Requirements
 
 ### Requirement: Catálogo general de rutas off-road
-El sistema DEBE (SHALL) exponer el catálogo de actividades y tours en la página principal (`/`) asociando cada experiencia a su destino geográfico y a una categoría representativa, incorporando para Medellín las rutas off-road (`CUATRIMOTO BÁSICO`, `CUATRIMOTO EXTREMO`, `Buggy Extremo`), los deportes de aventura independientes (`Parapente Cañón de Cocorná`, `Rafting Río Santo Domingo`, `Torrentismo en Cascadas`) y los tours culturales (`Tour Comuna 13`, `Tour Guatapé & Piedra del Peñol`, `Tour Ruta del Café Tradicional`).
+El sistema DEBE (SHALL) exponer el catálogo de actividades y tours en la página principal (`/`) asociando cada experiencia a su destino geográfico y a una categoría representativa, incorporando para Medellín las rutas off-road (`CUATRIMOTO BÁSICO`, `CUATRIMOTO EXTREMO`, `Buggy Extremo`), los deportes de aventura independientes (`Parapente Cañón de Cocorná`, `Rafting Río Santo Domingo`, `Torrentismo en Cascadas`) y los tours culturales (`Tour Comuna 13`, `Tour Guatapé & Piedra del Peñol`, `Tour Ruta del Café Tradicional`), consumiendo los datos provistos por la fuente sincronizada del catálogo.
 
 #### Scenario: Visualización de tarjetas de tours
 - **GIVEN** que el usuario navega a la sección de actividades en la página principal
@@ -23,6 +23,11 @@ El sistema DEBE (SHALL) exponer el catálogo de actividades y tours en la págin
 - **WHEN** el tour seleccionado corresponde a `Buggy Extremo` (o identificador `id: 5`)
 - **THEN** el sistema debe abrir específicamente el componente `ModalBuggy` en lugar del modal genérico `CustomPlanModal`.
 
+#### Scenario: Carga de actividades desde catálogo sincronizado
+- **GIVEN** que se ha ejecutado el proceso de sincronización del catálogo
+- **WHEN** la aplicación inicializa el catálogo en la página principal
+- **THEN** las tarjetas de experiencias deben reflejar las actividades, precios y descripciones actualizadas sin requerir cambios en el código de los componentes.
+
 ### Requirement: Filtrado por categorías de actividad
 El sistema debe presentar controles tipo chip o píldoras deslizables con las categorías de actividad disponibles (Cuatrimoto, Parapente, Kayak, etc.) para permitir el filtrado temático complementario al filtro de destino.
 
@@ -32,17 +37,17 @@ El sistema debe presentar controles tipo chip o píldoras deslizables con las ca
 - **THEN** el sistema debe mostrar únicamente las actividades correspondientes a paseos o travesías en Kayak (por ejemplo, en Cartagena, México o España).
 
 ### Requirement: Detalle técnico y experiencia de cada tour
-El sistema debe proveer una página de detalle dedicada (`/tour/:id`) para cada ruta, presentando pestañas de información estructurada: descripción general, itinerario cronológico, incluidos y requisitos de seguridad.
+El sistema DEBE (SHALL) proveer una página de detalle dedicada (`/tour/:id`) para cada ruta, presentando pestañas de información estructurada: descripción general, itinerario cronológico, incluidos y requisitos de seguridad, resolviendo los datos de forma reactiva desde el catálogo estático sincronizado.
 
 #### Scenario: Consulta de ficha técnica e itinerario
 - **GIVEN** que el usuario selecciona "Ver Detalles" en una tarjeta de tour con identificador `:id`
 - **WHEN** la aplicación carga la ruta `/tour/:id` en `TourDetail.jsx`
-- **THEN** el sistema debe resolver los datos del tour correspondiente desde `mock.js`, renderizar el itinerario paso a paso resolviendo los iconos dinámicos mediante `iconMap`, listar el equipo incluido y los requisitos (edad mínima de 8 años, acompañamiento de tutores y sobriedad).
+- **THEN** el sistema debe resolver los datos del tour correspondiente desde la estructura sincronizada del catálogo, renderizar el itinerario paso a paso resolviendo los iconos dinámicos mediante `iconMap`, listar el equipo incluido y los requisitos (edad mínima de 8 años, acompañamiento de tutores y sobriedad).
 
 #### Scenario: Apertura de modal de reserva según tipo de vehículo
 - **GIVEN** que el usuario está en la vista de detalle de un tour o en la sección de tours
 - **WHEN** el usuario pulsa el botón "Reservar Tour"
-- **THEN** si el tour seleccionado es "Nivel 4 - Rio Melcocho En Buggy", el sistema debe abrir `ModalBuggy`; para cualquier otro tour de cuatrimotos (Niveles 1 a 3), debe abrir `CustomPlanModal`.
+- **THEN** si el tour seleccionado es "Nivel 4 - Rio Melcocho En Buggy" o "Buggy Extremo", el sistema debe abrir `ModalBuggy`; para cualquier otro tour de cuatrimotos (Niveles 1 a 3), debe abrir `CustomPlanModal`.
 
 ### Requirement: Categorización y navegación temática de experiencias
 El sistema DEBE (SHALL) ofrecer chips de categoría que permitan filtrar las actividades según su naturaleza temática, permitiendo explorar `Cuatrimotos`, `Parapente / Vuelo`, `Kayak & Acuáticos` y las nuevas experiencias culturales o de aventura.
