@@ -36,12 +36,22 @@ const ServiceSection = () => {
 
   const getGridContainerClass = () => {
     if (specialServices.length === 1) {
-      return "grid grid-cols-1 max-w-3xl lg:max-w-4xl mx-auto gap-8";
+      return "grid grid-cols-1 max-w-md sm:max-w-lg md:max-w-xl mx-auto gap-8";
     }
     if (specialServices.length === 2) {
       return "grid grid-cols-1 md:grid-cols-2 max-w-5xl lg:max-w-6xl mx-auto gap-6 lg:gap-8";
     }
     return "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-7xl mx-auto gap-6 lg:gap-8";
+  };
+
+  const getBannerContainerClass = () => {
+    if (specialServices.length === 1) {
+      return "mt-10 md:mt-12 max-w-md sm:max-w-lg md:max-w-xl mx-auto";
+    }
+    if (specialServices.length === 2) {
+      return "mt-12 md:mt-16 max-w-4xl lg:max-w-5xl mx-auto";
+    }
+    return "mt-12 md:mt-16 max-w-5xl lg:max-w-6xl mx-auto";
   };
 
   // Variantes de animación
@@ -195,7 +205,7 @@ const ServiceSection = () => {
                 <Card className="group service-card overflow-hidden h-full flex flex-col justify-between">
                   <CardHeader className="p-0 relative">
                     <motion.div 
-                      className={`${specialServices.length === 1 ? 'h-64 sm:h-72 md:h-80 lg:h-96' : 'h-56 sm:h-64 md:h-72'} overflow-hidden relative`}
+                      className="h-56 sm:h-64 md:h-72 overflow-hidden relative"
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.4 }}
                     >
@@ -236,7 +246,7 @@ const ServiceSection = () => {
                         {service.shortDescription}
                       </motion.p>
                       
-                      <ul className={`mb-5 md:mb-6 ${specialServices.length === 1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}`}>
+                      <ul className="space-y-2.5 mb-5 md:mb-6">
                         {service.features.map((feature, i) => (
                           <motion.li
                             key={i}
@@ -339,7 +349,7 @@ const ServiceSection = () => {
               margin: "100px 0px"
             }}
             variants={cardVariants}
-            className="mt-12 md:mt-16 max-w-4xl lg:max-w-5xl mx-auto"
+            className={getBannerContainerClass()}
           >
             <Card className="group service-card overflow-hidden">
               <CardContent className="p-6 md:p-8 text-center">
