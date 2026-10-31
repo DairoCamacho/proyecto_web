@@ -67,7 +67,7 @@ El catálogo de actividades y tours turísticos vive actualmente en `src/data/mo
 
 ## Migration Plan
 
-1. Crear la plantilla modelo en Google Sheets con las actividades actuales de Medellín, Cartagena, México y España.
+1. Crear la plantilla modelo en Google Sheets importando `public/templates/catalogo_actividades_template.csv` con las actividades actuales de Medellín, Cartagena, México y España.
 2. Implementar `scripts/sync-catalog.js` y agregar el script `yarn sync:catalog` en `package.json`.
 3. Ejecutar la sincronización inicial para crear `src/data/tours.generated.json` a partir del sheet o los datos existentes.
 4. Conectar `src/data/mock.js` con `tours.generated.json`.
