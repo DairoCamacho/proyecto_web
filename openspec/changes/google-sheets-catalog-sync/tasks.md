@@ -25,7 +25,23 @@
 - [x] 4.1 Documentar en `README.md` la guía de uso de Google Sheets para el cliente: formato de la hoja, cómo compartirla y cómo correr `yarn sync:catalog`.
 - [x] 4.2 Ejecutar `yarn build` para certificar la compilación sin errores y validar la integridad del bundle estático.
 
-## Workflow follow-up
+## 5. Tarifas Manuales de Pareja en Divisas
 
-- Verificar la sincronización ejecutando `yarn sync:catalog` contra una hoja de prueba real o local.
-- Archivar el cambio en OpenSpec una vez completadas y validadas todas las tareas.
+- [x] 5.1 Actualizar el esquema de validación y parser en `scripts/sync-catalog.js` para soportar las 6 columnas de precios (`priceCOP, priceForCouplesCOP, priceUSD, priceForCouplesUSD, priceEUR, priceForCouplesEUR`), manejando valores manuales y fallback automático.
+- [x] 5.2 Actualizar `public/templates/catalogo_actividades_template.csv` incorporando `priceForCouplesUSD` y `priceForCouplesEUR` en las cabeceras y filas.
+
+## 6. Sincronización y Plantilla de Combos (`specialServices`)
+
+- [x] 6.1 Crear el generador de plantilla y archivo base `public/templates/catalogo_combos_template.csv` a partir de `specialServices` en `src/data/mock.js`.
+- [x] 6.2 Adaptar `scripts/sync-catalog.js` para descargar la pestaña `Combos` desde Google Sheets (`sheet=Combos`), validar con Zod y parsear `toursPermitidos` y campos complejos.
+- [x] 6.3 Implementar la generación de `src/data/combos.generated.json` y `src/data/combos.generated.js` y la actualización automática de `public/templates/catalogo_combos_template.csv`.
+
+## 7. Integración Frontend de Combos
+
+- [x] 7.1 Actualizar `src/data/mock.js` para importar y exportar `specialServices` desde `src/data/combos.generated.js`.
+- [x] 7.2 Verificar que `SpecialServicesSection`, `ServiceDetail` y `ServiceReservationModal` funcionen correctamente con los datos sincronizados.
+
+## 8. Documentación y Verificación Final
+
+- [x] 8.1 Actualizar `README.md` documentando la estructura de ambas pestañas (`Tours` y `Combos`) y las columnas de tarifas de pareja manuales.
+- [x] 8.2 Ejecutar la sincronización (`yarn sync:catalog`) y compilar con `yarn build` para certificar que no existan errores ni regresiones.

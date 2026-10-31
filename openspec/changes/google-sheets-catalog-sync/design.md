@@ -1,75 +1,88 @@
-# Design: Sincronización de Catálogo desde Google Sheets
+# Design: Sincronización de Catálogo de Actividades y Combos desde Google Sheets
 
 ## Context
 
-El catálogo de actividades y tours turísticos vive actualmente en `src/data/mock.js` como un arreglo estático de objetos en JavaScript. El proyecto es una Single Page Application (SPA) en React 19 empaquetada mediante Create React App y CRACO, con despliegue 100% estático. (Ver motivación completa en `proposal.md`).
+El catálogo de actividades y combos turísticos vivía históricamente en `src/data/mock.js` como arreglos estáticos de objetos en JavaScript. El proyecto es una Single Page Application (SPA) en React 19 empaquetada mediante Create React App y CRACO, con despliegue 100% estático. (Ver motivación completa en `proposal.md`).
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Proveer al cliente una interfaz accesible y no técnica (Google Sheets) para modificar precios, títulos, duraciones, requerimientos e itinerarios.
-- Implementar un script local (`scripts/sync-catalog.js`) ejecutable vía `yarn sync:catalog` que descargue, valide y transforme los datos de la hoja en estructuras estáticas listas para el proyecto.
-- Garantizar que los componentes existentes (`ToursSection`, `TourDetail`, modales de reserva y embudo a WhatsApp) sigan funcionando de forma idéntica sin romper tipos ni propiedades.
+- Proveer al cliente una interfaz accesible en Google Sheets para modificar precios, títulos, duraciones, requerimientos e itinerarios tanto de actividades individuales (`Tours`) como de paquetes combinados (`Combos`).
+- Permitir fijar tarifas manuales para parejas en moneda extranjera (`priceForCouplesUSD`, `priceForCouplesEUR`), manteniendo fallback por tasa de conversión si se omiten.
+- Implementar un script local (`scripts/sync-catalog.js`) ejecutable vía `yarn sync:catalog` que descargue, valide y transforme los datos de ambas pestañas en estructuras estáticas listas para producción.
+- Garantizar que los componentes existentes (`ToursSection`, `TourDetail`, `SpecialServicesSection`, `ServiceDetail`, modales de reserva y embudo a WhatsApp) sigan funcionando de forma idéntica sin romper tipos ni propiedades.
 - Preservar la arquitectura 100% estática: cero peticiones a APIs externas en tiempo de ejecución (runtime) por parte de los visitantes de la web.
+- Mantener copias locales de respaldo (`catalogo_actividades_template.csv` y `catalogo_combos_template.csv`) siempre sincronizadas para uso offline.
 
 **Non-Goals:**
 - No se implementa una base de datos dinámica en producción (PostgreSQL, MongoDB) ni backend en Node.js.
 - No se habilita consulta a Google Sheets en tiempo real desde el navegador del usuario final (evita latencia, consumo de cuotas y caídas por fallos de red de terceros).
-- No se modifica el flujo de servicios especiales (`specialServices`, Hotel, etc.), manteniéndose enfocado en el catálogo de actividades y tours por ciudad.
 
 ## Decisions
 
-### 1. Método de Ingestión: Exportación CSV Pública de Google Sheets
-- **Decisión:** El script consultará el endpoint de exportación CSV público de Google Sheets (`https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME}`).
-- **Razón:** No requiere configurar proyectos en Google Cloud Console, ni claves de API (API Keys), ni tokens OAuth que expiren. El cliente únicamente debe compartir la hoja como lectura con enlace o publicarla en la web.
-- **Alternativas consideradas:**
-  - *Google Sheets API v4:* Requiere credenciales de Service Account JSON, configuración de Google Cloud y manejo de cuotas complejas innecesarias para una consulta local de build.
+### 1. Método de Ingestión Multi-Pestaña: Exportación CSV Pública de Google Sheets
+- **Decisión:** El script consultará el endpoint de exportación CSV público de Google Sheets dos veces, especificando la pestaña deseada:
+  - Actividades: `https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Tours`
+  - Combos: `https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Combos`
+- **Razón:** No requiere configurar proyectos en Google Cloud Console, ni API Keys, ni tokens OAuth. Ambas pestañas conviven en el mismo archivo compartido.
 
-### 2. Formato de Columnas y Manejo de Datos Anidados
-- **Decisión:** Cada fila representará un tour con encabezados estandarizados y orden estricto de precios:
-  `id, destinationId, category, name, shortDescription, priceCOP, priceForCouplesCOP, priceUSD, priceEUR, individual, pareja, capacidad, duration, difficulty, image, features, fullDescription, included, itinerary, requirements, gallery`
-  - `priceCOP`: Tarifa base o individual en pesos colombianos (obligatoria).
-  - `priceForCouplesCOP`: Tarifa en pareja o compartida en pesos colombianos (opcional).
-  - `priceUSD`: Tarifa en dólares USD (opcional, número).
-  - `priceEUR`: Tarifa en euros EUR (opcional, número).
-  Los campos complejos se formatearán con delimitadores estándar:
-  - `features`: `Terrenos variados:Mountain | Rutas panorámicas:Eye | 2 charcos:Droplets`
-  - `included`: `Fiambre tradicional:Sandwich | Cuatrimoto 200cc:Bike | Casco DOT:HardHat`
-  - `itinerary`: `1:Bienvenida y preparación:Registro y firma de documentos | 2:Off-road:Al primer Charco Las Arenosas`
-  - `requirements`: `+8 años:CreditCard | Ropa cómoda:Shirt | Sobriedad:WineOff`
-  - `gallery`: `../img/nivel 2/1.webp | ../img/nivel 2/2.webp | ../img/nivel 2/3.webp`
-- **Mapeo de iconos:** Si el cliente omite el `:IconName` (ej. simplemente escribe `Fiambre tradicional`), el script asignará automáticamente un icono contextual predeterminado (ej. `CheckCircle2` o regla de palabras clave).
-- **Retrocompatibilidad en salida:** El script genera las propiedades normalizadas (`priceCOP`, `priceForCouplesCOP`, `priceUSD`, `priceEUR`) y además inyecta los alias `price: priceCOP` y `price2: priceForCouplesCOP` para que ningún componente JSX deba ser modificado.
+### 2. Formato de Columnas y Manejo de Precios Manuales
+
+#### Hoja `Tours` (Actividades):
+Columnas en orden estricto:
+`id, destinationId, category, name, shortDescription, priceCOP, priceForCouplesCOP, priceUSD, priceForCouplesUSD, priceEUR, priceForCouplesEUR, individual, pareja, capacidad, duration, difficulty, image, features, fullDescription, included, itinerary, requirements, gallery`
+
+#### Hoja `Combos` (Servicios Especiales / Paquetes):
+Columnas en orden estricto:
+`id, destinationId, category, name, name2, shortDescription, priceCOP, priceForCouplesCOP, priceUSD, priceForCouplesUSD, priceEUR, priceForCouplesEUR, individualPrice, individual, pareja, capacidad, duration, difficulty, image, fullDescription, toursPermitidos, servicePermitidos, features, included, itinerary, requirements, gallery`
+
+#### Reglas de precios:
+- `priceCOP`: Tarifa base o individual en COP (obligatoria).
+- `priceForCouplesCOP`: Tarifa en pareja en COP (opcional).
+- `priceUSD`: Tarifa individual en USD (opcional, fallback: `priceCOP / 3184`).
+- `priceForCouplesUSD`: Tarifa en pareja en USD (opcional, manual; si está vacía: `priceForCouplesCOP / 3184`).
+- `priceEUR`: Tarifa individual en EUR (opcional, fallback: `priceCOP / 3576`).
+- `priceForCouplesEUR`: Tarifa en pareja en EUR (opcional, manual; si está vacía: `priceForCouplesCOP / 3576`).
+
+#### Campos complejos:
+- `toursPermitidos`: Arreglo numérico delimitado con `|` (ej. `2` o `2 | 4` -> `[2, 4]`).
+- `servicePermitidos`: Arreglo de IDs de servicios vinculados delimitados con `|`.
+- `features`, `included`, `itinerary`, `requirements`: cadenas delimitadas con `|` e iconos opcionales tras `:IconName`.
+- `gallery`: Rutas o URLs delimitadas con `|`.
 
 ### 3. Validación de Datos con Zod
-- **Decisión:** Usar `zod` (que ya está instalado como dependencia en `package.json`) dentro de `scripts/sync-catalog.js` para validar el esquema de cada tour antes de generar los archivos finales.
-- **Razón:** Si el cliente deja un precio vacío, introduce un texto no numérico o escribe mal el destino (`medelin` en lugar de `medellin`), el script detiene la sincronización e imprime exactamente la fila y el campo con error.
+- **Decisión:** Dos esquemas Zod en `scripts/sync-catalog.js`:
+  - `tourSchema`: Validación de actividades.
+  - `comboSchema`: Validación de combos y paquetes con sus campos relacionales.
+- **Razón:** Garantiza que cualquier error en filas de combos (como IDs inválidos en `toursPermitidos`) sea detectado inmediatamente antes de compilar.
 
 ### 4. Salida Generada e Integración con `src/data/mock.js`
-- **Decisión:** El sincronizador escribirá `src/data/tours.generated.json`. En `src/data/mock.js`, el export de `tours` consumirá este archivo:
+- **Decisión:** El sincronizador escribirá:
+  - `src/data/tours.generated.json` y `src/data/tours.generated.js`
+  - `src/data/combos.generated.json` y `src/data/combos.generated.js`
+  - `public/templates/catalogo_actividades_template.csv`
+  - `public/templates/catalogo_combos_template.csv`
+  En `src/data/mock.js`, los exports desacoplados consumen estos módulos:
   ```javascript
-  import generatedTours from './tours.generated.json';
-  export const tours = generatedTours;
-  ```
-- **Razón:** Mantiene 100% de compatibilidad con todos los componentes que importan `{ tours } from '@/data/mock'` sin necesidad de refactorizar múltiples archivos JSX. Además, tras validar y descargar exitosamente el CSV desde Google Sheets, el script sobrescribe `public/templates/catalogo_actividades_template.csv` para garantizar que la copia local de respaldo siempre permanezca sincronizada con la nube para su uso offline.
+  import generatedTours from './tours.generated.js';
+  import generatedCombos from './combos.generated.js';
 
-### 5. Configuración y Parámetros
-- **Decisión:** El ID de la hoja se definirá en una variable en `.env` (`REACT_APP_GOOGLE_SHEET_ID` o `CATALOG_SHEET_ID`) con un valor predeterminado de respaldo en el script o un archivo de configuración `scripts/config.js`.
+  export const tours = generatedTours;
+  export const specialServices = generatedCombos;
+  ```
+- **Razón:** Compatibilidad absoluta con Node 24 ESM, Webpack 5/CRACO y todos los componentes consumidores.
 
 ## Risks / Trade-offs
 
-- **[Riesgo] El cliente altera el nombre de las columnas en Google Sheets:**
-  → *Mitigación:* El script validará que los encabezados obligatorios existan. Si falta una columna crítica, se abortará el proceso con un mensaje de alerta guiando al usuario.
-- **[Riesgo] El cliente escribe iconos inexistentes en Lucide:**
-  → *Mitigación:* Si el icono especificado no pertenece a la lista de iconos soportados por `iconMap`, se asignará automáticamente un icono genérico seguro (`Sparkles` o `CheckCircle2`).
-- **[Riesgo] Fallo de conexión a Internet al sincronizar:**
-  → *Mitigación:* El archivo previo `src/data/tours.generated.json` se mantiene en el repositorio Git. Si la sincronización falla, el proyecto continúa compilando con la última versión exitosa.
+- **[Riesgo] El cliente nombra diferente la pestaña de combos:**
+  → *Mitigación:* Si la pestaña `Combos` no responde o devuelve 404, el script emite una advertencia clara indicando que debe llamarse exactamente `Combos`.
+- **[Riesgo] Fallo de conexión a Internet:**
+  → *Mitigación:* Los módulos generados y las plantillas locales existen en el repositorio. Si no hay conexión, el proyecto continúa funcionando con los últimos datos estáticos.
 
 ## Migration Plan
 
-1. Crear la plantilla modelo en Google Sheets importando `public/templates/catalogo_actividades_template.csv` con las actividades actuales de Medellín, Cartagena, México y España.
-2. Implementar `scripts/sync-catalog.js` y agregar el script `yarn sync:catalog` en `package.json`.
-3. Ejecutar la sincronización inicial para crear `src/data/tours.generated.json` a partir del sheet o los datos existentes.
-4. Conectar `src/data/mock.js` con `tours.generated.json`.
-5. Probar la navegación, filtros y apertura de modales (`ModalBuggy`, `CustomPlanModal`).
-6. Si se requiere rollback, basta con restaurar la definición de `tours` en `mock.js` desde el historial de Git.
+1. Actualizar `scripts/sync-catalog.js` para soportar las 6 columnas de precios y la descarga de `Tours` y `Combos`.
+2. Crear la plantilla local `public/templates/catalogo_combos_template.csv` con los combos actuales.
+3. Generar `src/data/combos.generated.js` y `src/data/combos.generated.json`.
+4. Conectar `src/data/mock.js` con `combos.generated.js`.
+5. Validar con `yarn sync:catalog` y `npm run build`.

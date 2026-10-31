@@ -11,7 +11,9 @@ const generatedTours = [
     "priceCOP": "185.000",
     "priceForCouplesCOP": "238.000",
     "priceUSD": 46,
+    "priceForCouplesUSD": 75,
     "priceEUR": 52,
+    "priceForCouplesEUR": 67,
     "price": "185.000",
     "price2": "238.000",
     "individual": "individual",
@@ -128,7 +130,9 @@ const generatedTours = [
     "priceCOP": "680.000",
     "priceForCouplesCOP": "750.000",
     "priceUSD": 170,
+    "priceForCouplesUSD": 236,
     "priceEUR": 190,
+    "priceForCouplesEUR": 210,
     "price": "680.000",
     "price2": "750.000",
     "individual": "individual",
@@ -262,7 +266,9 @@ const generatedTours = [
     "priceCOP": "1'190.000",
     "priceForCouplesCOP": "4 Puestos",
     "priceUSD": 298,
+    "priceForCouplesUSD": 0,
     "priceEUR": 333,
+    "priceForCouplesEUR": 0,
     "price": "1'190.000",
     "price2": "4 Puestos",
     "individual": "Buggy",
@@ -394,7 +400,9 @@ const generatedTours = [
     "priceCOP": "160.000",
     "priceForCouplesCOP": "198.000",
     "priceUSD": 40,
+    "priceForCouplesUSD": 62,
     "priceEUR": 45,
+    "priceForCouplesEUR": 55,
     "price": "160.000",
     "price2": "198.000",
     "individual": "Vuelo individual",
@@ -495,7 +503,9 @@ const generatedTours = [
     "priceCOP": "138.000",
     "priceForCouplesCOP": "180.000",
     "priceUSD": 35,
+    "priceForCouplesUSD": 57,
     "priceEUR": 39,
+    "priceForCouplesEUR": 50,
     "price": "138.000",
     "price2": "180.000",
     "individual": "Precio por persona",
@@ -606,7 +616,9 @@ const generatedTours = [
     "priceCOP": "198.000",
     "priceForCouplesCOP": "250.000",
     "priceUSD": 50,
+    "priceForCouplesUSD": 79,
     "priceEUR": 55,
+    "priceForCouplesEUR": 70,
     "price": "198.000",
     "price2": "250.000",
     "individual": "Precio por persona",
@@ -707,7 +719,9 @@ const generatedTours = [
     "priceCOP": "70.000",
     "priceForCouplesCOP": "130.000",
     "priceUSD": 18,
+    "priceForCouplesUSD": 41,
     "priceEUR": 20,
+    "priceForCouplesEUR": 36,
     "price": "70.000",
     "price2": "130.000",
     "individual": "Tour individual",
@@ -810,7 +824,9 @@ const generatedTours = [
     "priceCOP": "120.000",
     "priceForCouplesCOP": "230.000",
     "priceUSD": 30,
+    "priceForCouplesUSD": 72,
     "priceEUR": 34,
+    "priceForCouplesEUR": 64,
     "price": "120.000",
     "price2": "230.000",
     "individual": "Tour individual completo",
@@ -931,7 +947,9 @@ const generatedTours = [
     "priceCOP": "140.000",
     "priceForCouplesCOP": "270.000",
     "priceUSD": 35,
+    "priceForCouplesUSD": 85,
     "priceEUR": 39,
+    "priceForCouplesEUR": 76,
     "price": "140.000",
     "price2": "270.000",
     "individual": "Tour individual con catación",
@@ -1039,106 +1057,6 @@ const generatedTours = [
     ]
   },
   {
-    "id": 6,
-    "destinationId": "cartagena",
-    "category": "kayak",
-    "name": "Kayak en Manglares de La Boquilla",
-    "shortDescription": "Navega en kayak por túneles naturales de manglares y ciénagas en la costa de Cartagena.",
-    "priceCOP": "95.000",
-    "priceForCouplesCOP": "160.000",
-    "priceUSD": 24,
-    "priceEUR": 27,
-    "price": "95.000",
-    "price2": "160.000",
-    "individual": "individual",
-    "pareja": "doble",
-    "capacidad": "Máx. 10 personas",
-    "duration": "2 horas",
-    "difficulty": "Fácil",
-    "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
-    "features": [
-      {
-        "text": "Túneles de manglar naturales",
-        "icon": "Trees"
-      },
-      {
-        "text": "Kayak y remos ergonómicos",
-        "icon": "Waves"
-      },
-      {
-        "text": "Avistamiento de aves tropicales",
-        "icon": "Eye"
-      },
-      {
-        "text": "Guía nativo de La Boquilla",
-        "icon": "UserCheck"
-      }
-    ],
-    "fullDescription": "Explora los impresionantes túneles de manglar de La Boquilla en Cartagena a bordo de un kayak. Una experiencia ecológica y refrescante para conectar con la naturaleza marina y descubrir la rica biodiversidad del Caribe colombiano.",
-    "included": [
-      {
-        "text": "Kayak individual o doble",
-        "icon": "Waves"
-      },
-      {
-        "text": "Chaleco salvavidas certificado",
-        "icon": "ShieldCheck"
-      },
-      {
-        "text": "Guía bilingüe de la comunidad",
-        "icon": "Users"
-      },
-      {
-        "text": "Hidratación y snack de frutas",
-        "icon": "Sandwich"
-      }
-    ],
-    "itinerary": [
-      {
-        "time": "1",
-        "activity": "Punto de encuentro y bienvenida",
-        "description": "Recepción en La Boquilla y entrega de chalecos y remos"
-      },
-      {
-        "time": "2",
-        "activity": "Ingreso a los túneles de manglar",
-        "description": "Recorrido guiado en kayak con avistamiento de aves"
-      },
-      {
-        "time": "3",
-        "activity": "Parada ecológica y refrigerio",
-        "description": "Descanso en laguna abierta con snack tropical"
-      },
-      {
-        "time": "4",
-        "activity": "Retorno a la orilla",
-        "description": "Regreso tranquilo a la playa"
-      }
-    ],
-    "requirements": [
-      {
-        "text": "+6 años",
-        "icon": "Baby"
-      },
-      {
-        "text": "Ropa de secado rápido o traje de baño",
-        "icon": "Shirt"
-      },
-      {
-        "text": "Protector solar biodegradable",
-        "icon": "AlertTriangle"
-      },
-      {
-        "text": "No requiere experiencia previa",
-        "icon": "Shield"
-      }
-    ],
-    "gallery": [
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
-    ]
-  },
-  {
     "id": 7,
     "destinationId": "cartagena",
     "category": "cuatrimoto",
@@ -1147,7 +1065,9 @@ const generatedTours = [
     "priceCOP": "190.000",
     "priceForCouplesCOP": "245.000",
     "priceUSD": 48,
+    "priceForCouplesUSD": 77,
     "priceEUR": 53,
+    "priceForCouplesEUR": 69,
     "price": "190.000",
     "price2": "245.000",
     "individual": "individual",
@@ -1242,7 +1162,9 @@ const generatedTours = [
     "priceCOP": "180.000",
     "priceForCouplesCOP": "220.000",
     "priceUSD": 45,
+    "priceForCouplesUSD": 69,
     "priceEUR": 50,
+    "priceForCouplesEUR": 62,
     "price": "180.000",
     "price2": "220.000",
     "individual": "individual",
@@ -1333,7 +1255,9 @@ const generatedTours = [
     "priceCOP": "220.000",
     "priceForCouplesCOP": "280.000",
     "priceUSD": 55,
+    "priceForCouplesUSD": 88,
     "priceEUR": 62,
+    "priceForCouplesEUR": 78,
     "price": "220.000",
     "price2": "280.000",
     "individual": "individual",
@@ -1424,7 +1348,9 @@ const generatedTours = [
     "priceCOP": "250.000",
     "priceForCouplesCOP": "295.000",
     "priceUSD": 62,
+    "priceForCouplesUSD": 93,
     "priceEUR": 70,
+    "priceForCouplesEUR": 82,
     "price": "250.000",
     "price2": "295.000",
     "individual": "individual",
@@ -1511,7 +1437,9 @@ const generatedTours = [
     "priceCOP": "165.000",
     "priceForCouplesCOP": "220.000",
     "priceUSD": 42,
+    "priceForCouplesUSD": 69,
     "priceEUR": 46,
+    "priceForCouplesEUR": 62,
     "price": "165.000",
     "price2": "220.000",
     "individual": "individual",
@@ -1602,7 +1530,9 @@ const generatedTours = [
     "priceCOP": "210.000",
     "priceForCouplesCOP": "260.000",
     "priceUSD": 52,
+    "priceForCouplesUSD": 82,
     "priceEUR": 59,
+    "priceForCouplesEUR": 73,
     "price": "210.000",
     "price2": "260.000",
     "individual": "individual",
@@ -1693,7 +1623,9 @@ const generatedTours = [
     "priceCOP": "260.000",
     "priceForCouplesCOP": "320.000",
     "priceUSD": 65,
+    "priceForCouplesUSD": 101,
     "priceEUR": 73,
+    "priceForCouplesEUR": 89,
     "price": "260.000",
     "price2": "320.000",
     "individual": "individual",
@@ -1780,7 +1712,9 @@ const generatedTours = [
     "priceCOP": "280.000",
     "priceForCouplesCOP": "330.000",
     "priceUSD": 70,
+    "priceForCouplesUSD": 104,
     "priceEUR": 78,
+    "priceForCouplesEUR": 92,
     "price": "280.000",
     "price2": "330.000",
     "individual": "individual",
@@ -1856,6 +1790,108 @@ const generatedTours = [
     ],
     "gallery": [
       "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80"
+    ]
+  },
+  {
+    "id": 21,
+    "destinationId": "cartagena",
+    "category": "city-tour",
+    "name": "Catamaran al tardecer en la bahia",
+    "shortDescription": "Vive una tarde mágica a bordo de nuestro crucero y despide el día con la panorámica más espectacular de la ciudad.",
+    "priceCOP": "395.000",
+    "priceForCouplesCOP": "545.000",
+    "priceUSD": 24,
+    "priceForCouplesUSD": 171,
+    "priceEUR": 27,
+    "priceForCouplesEUR": 152,
+    "price": "395.000",
+    "price2": "545.000",
+    "individual": "individual",
+    "pareja": "doble",
+    "capacidad": "Pendiente por definir",
+    "duration": "2 horas",
+    "difficulty": "Fácil",
+    "image": "../img/tours/cartagena_catamaran.jpg",
+    "features": [
+      {
+        "text": "Túneles de manglar naturales",
+        "icon": "Trees"
+      },
+      {
+        "text": "Kayak y remos ergonómicos",
+        "icon": "Waves"
+      },
+      {
+        "text": "Avistamiento de aves tropicales",
+        "icon": "Eye"
+      },
+      {
+        "text": "Guía nativo de La Boquilla",
+        "icon": "UserCheck"
+      }
+    ],
+    "fullDescription": "Explora los impresionantes túneles de manglar de La Boquilla en Cartagena a bordo de un kayak. Una experiencia ecológica y refrescante para conectar con la naturaleza marina y descubrir la rica biodiversidad del Caribe colombiano.",
+    "included": [
+      {
+        "text": "Kayak individual o doble",
+        "icon": "Waves"
+      },
+      {
+        "text": "Chaleco salvavidas certificado",
+        "icon": "ShieldCheck"
+      },
+      {
+        "text": "Guía bilingüe de la comunidad",
+        "icon": "Users"
+      },
+      {
+        "text": "Hidratación y snack de frutas",
+        "icon": "Sandwich"
+      }
+    ],
+    "itinerary": [
+      {
+        "time": "1",
+        "activity": "Punto de encuentro y bienvenida",
+        "description": "Recepción en La Boquilla y entrega de chalecos y remos"
+      },
+      {
+        "time": "2",
+        "activity": "Ingreso a los túneles de manglar",
+        "description": "Recorrido guiado en kayak con avistamiento de aves"
+      },
+      {
+        "time": "3",
+        "activity": "Parada ecológica y refrigerio",
+        "description": "Descanso en laguna abierta con snack tropical"
+      },
+      {
+        "time": "4",
+        "activity": "Retorno a la orilla",
+        "description": "Regreso tranquilo a la playa"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "+6 años",
+        "icon": "Baby"
+      },
+      {
+        "text": "Ropa de secado rápido o traje de baño",
+        "icon": "Shirt"
+      },
+      {
+        "text": "Protector solar biodegradable",
+        "icon": "AlertTriangle"
+      },
+      {
+        "text": "No requiere experiencia previa",
+        "icon": "Shield"
+      }
+    ],
+    "gallery": [
+      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
     ]
   }
 ];

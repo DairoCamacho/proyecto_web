@@ -1,63 +1,63 @@
 # catalog-sync Specification
 
 ## Purpose
-Proveer un mecanismo confiable de sincronización, validación y transformación de datos tabulares desde Google Sheets hacia estructuras estáticas locales en el proyecto, permitiendo que las actualizaciones operativas del cliente se reflejen automáticamente en la plataforma web sin comprometer su arquitectura estática.
+Proveer un mecanismo confiable de sincronización, validación y transformación de datos tabulares desde Google Sheets (pestañas `Tours` y `Combos`) hacia estructuras estáticas locales en el proyecto, permitiendo que las actualizaciones operativas del cliente se reflejen automáticamente en la plataforma web sin comprometer su arquitectura estática.
 
 ## ADDED Requirements
 
-### Requirement: Descarga automatizada de datos desde Google Sheets
-El sistema DEBE (SHALL) permitir la consulta y descarga de datos tabulares publicados desde Google Sheets mediante un script de sincronización local (`yarn sync:catalog`), sin requerir autenticación compleja por parte del cliente final.
+### Requirement: Descarga automatizada multi-pestaña desde Google Sheets
+El sistema DEBE (SHALL) permitir la consulta y descarga de datos tabulares de las pestañas `Tours` y `Combos` publicadas desde Google Sheets mediante el script local (`yarn sync:catalog`).
 
-#### Scenario: Descarga exitosa de hoja pública o CSV
-- **GIVEN** que el cliente ha configurado el ID o URL pública de la hoja de cálculo de Google Sheets en las variables de entorno o archivo de configuración
-- **WHEN** el desarrollador o proceso de build ejecuta el comando `yarn sync:catalog`
-- **THEN** el script debe conectarse a Google Sheets, descargar las filas correspondientes a las actividades de cada ciudad y almacenarlas en memoria para su procesamiento.
+#### Scenario: Descarga exitosa de hojas de Tours y Combos
+- **GIVEN** que el cliente ha configurado el ID de la hoja de cálculo de Google Sheets en `.env`
+- **WHEN** el desarrollador ejecuta el comando `yarn sync:catalog`
+- **THEN** el script debe conectarse a Google Sheets, descargar las filas de la pestaña `Tours` y de la pestaña `Combos`, y procesarlas en memoria.
 
 #### Scenario: Manejo de fallos de conexión o URL inaccesible
-- **GIVEN** que la URL de Google Sheets no es accesible (falta de conexión o permisos insuficientes)
+- **GIVEN** que la URL de Google Sheets no es accesible por falta de conexión a Internet
 - **WHEN** se ejecuta el comando `yarn sync:catalog`
-- **THEN** el script debe emitir un mensaje de advertencia claro en consola y abortar la sincronización sin sobrescribir ni corromper los archivos de datos locales previos.
+- **THEN** el script debe emitir un mensaje de advertencia claro en consola y abortar la sincronización sin corromper los archivos de datos locales previos.
 
 ### Requirement: Validación de esquema e integridad de datos
-El sistema DEBE (SHALL) validar que cada fila procesada cumpla con el esquema requerido: identificadores únicos, destino válido (`medellin`, `cartagena`, `mexico`, `espana`), categorías existentes y valores de precio estructurados con `priceCOP` obligatorio y las tarifas opcionales `priceForCouplesCOP`, `priceUSD` y `priceEUR`.
+El sistema DEBE (SHALL) validar que cada fila cumpla con los esquemas requeridos para actividades y combos, incluyendo identificadores únicos, destino válido y precios numéricos con tarifas para parejas en moneda extranjera.
 
-#### Scenario: Validación exitosa de registros completos
-- **GIVEN** una fila con todos los campos obligatorios diligenciados (id, destino, nombre, priceCOP numérico y duración)
+#### Scenario: Validación de esquema de tours con tarifas de pareja en divisa
+- **GIVEN** una fila de actividad con `priceCOP` obligatorio y valores numéricos opcionales en `priceForCouplesCOP`, `priceUSD`, `priceForCouplesUSD`, `priceEUR` y `priceForCouplesEUR`
 - **WHEN** el validador procesa el registro
-- **THEN** el registro es admitido para la transformación sin emitir errores de validación.
+- **THEN** el registro es admitido validando que las tarifas especificadas sean números positivos mayores a cero.
 
-#### Scenario: Detección de fila con precios o destino inválido
-- **GIVEN** una fila que contiene un destino no registrado o priceCOP no convertible a número
-- **WHEN** el validador examina el registro
-- **THEN** el script debe registrar un error descriptivo con el número de fila y nombre del tour, impidiendo la generación de datos corruptos.
+#### Scenario: Validación de esquema de combos y paquetes
+- **GIVEN** una fila en la pestaña `Combos` con identificador, destino, nombre, `priceCOP` y `toursPermitidos`
+- **WHEN** el validador procesa el combo
+- **THEN** el registro es admitido verificando que los IDs de tours vinculados correspondan a números válidos.
 
 ### Requirement: Transformación de campos complejos y mapeo de iconos
-El sistema DEBE (SHALL) transformar cadenas con delimitadores provistas en la hoja de cálculo (para incluidos, características, itinerarios y requerimientos) en arreglos de objetos estructurados con iconos válidos de la librería `lucide-react`.
+El sistema DEBE (SHALL) transformar cadenas delimitadas con `|` (para incluidos, características, itinerarios, requerimientos y tours permitidos) en estructuras de datos enriquecidas con iconos válidos de `lucide-react`.
 
 #### Scenario: Parsing de listas con iconos por defecto
-- **GIVEN** una celda de incluidos con el texto `"Fiambre tradicional:Sandwich | Casco certificado:HardHat | Seguro:ShieldCheck"` o texto simple `"Fiambre tradicional | Casco certificado"`
-- **WHEN** el script transforma la actividad
+- **GIVEN** una celda de incluidos con el texto `"Fiambre tradicional:Sandwich | Casco certificado:HardHat"` o `"Fiambre tradicional | Casco certificado"`
+- **WHEN** el script transforma la actividad o combo
 - **THEN** genera la propiedad `included` como un arreglo `[{ text: "Fiambre tradicional", icon: "Sandwich" }, ...]` asignando un icono por defecto cuando no se especifique uno explícito.
 
-#### Scenario: Parsing de itinerarios cronológicos
-- **GIVEN** una celda de itinerario con pasos ordenados
-- **WHEN** el script procesa la celda
-- **THEN** genera la estructura de itinerario con paso, actividad y descripción requerida por `TourDetail.jsx`.
+#### Scenario: Parsing de tours permitidos en combos
+- **GIVEN** una celda `toursPermitidos` con el valor `"2"` o `"2 | 4"`
+- **WHEN** el script procesa el combo
+- **THEN** genera la propiedad `toursPermitidos` como un arreglo numérico `[2]` o `[2, 4]`.
 
-### Requirement: Generación de datos estáticos locales
-El script DEBE (SHALL) generar un archivo de datos estáticos estructurado (`.json` o módulo JS) dentro de `src/data/`, el cual servirá como fuente de verdad directa para los componentes de la aplicación.
+### Requirement: Generación de datos estáticos locales y respaldo
+El script DEBE (SHALL) generar los archivos estáticos estructurados (`.json` y `.js`) para tours y combos dentro de `src/data/`, y actualizar automáticamente las plantillas locales de respaldo en `public/templates/`.
 
-#### Scenario: Escritura atómica de datos sincronizados
-- **GIVEN** que todas las filas fueron validadas y transformadas exitosamente
+#### Scenario: Escritura atómica de tours y combos
+- **GIVEN** que todas las filas de tours y combos fueron validadas exitosamente
 - **WHEN** finaliza el ciclo de sincronización
-- **THEN** el script escribe el archivo de actividades estático en `src/data/` de forma atómica y reporta en consola el total de tours actualizados por destino.
+- **THEN** el script escribe `tours.generated.js`, `tours.generated.json`, `combos.generated.js` y `combos.generated.json` en `src/data/`.
 
-#### Scenario: Actualización de la plantilla local de respaldo (catalogo_actividades_template.csv)
-- **GIVEN** que el script ha descargado y validado exitosamente el contenido más reciente desde Google Sheets
-- **WHEN** se generan los archivos estáticos de catálogo
-- **THEN** el script DEBE (SHALL) además sobrescribir el archivo local `public/templates/catalogo_actividades_template.csv` con el CSV descargado, asegurando que el respaldo local refleje la última versión de la nube.
+#### Scenario: Actualización de plantillas locales de respaldo
+- **GIVEN** que el script ha descargado y validado exitosamente el contenido de Google Sheets
+- **WHEN** se generan los archivos estáticos
+- **THEN** el script DEBE (SHALL) sobrescribir `public/templates/catalogo_actividades_template.csv` y `public/templates/catalogo_combos_template.csv` con los datos actualizados.
 
-#### Scenario: Mapeo de precios y alias de retrocompatibilidad
-- **GIVEN** registros con `priceCOP`, `priceForCouplesCOP`, `priceUSD` y `priceEUR`
-- **WHEN** se generan los archivos de datos estáticos en `src/data/`
-- **THEN** cada objeto de actividad DEBE (SHALL) incluir las propiedades `priceCOP`, `priceForCouplesCOP`, `priceUSD` y `priceEUR`, conservando adicionalmente los alias `price` (igual a `priceCOP`) y `price2` (igual a `priceForCouplesCOP`) para no romper componentes existentes.
+#### Scenario: Manejo de tarifas de pareja manuales y calculadas
+- **GIVEN** una actividad o combo con `priceForCouplesUSD` o `priceForCouplesEUR` definidos en la hoja
+- **WHEN** el script genera los objetos estáticos
+- **THEN** utiliza el valor manual especificado, o calcula el equivalente mediante tasa de cambio si el campo se encuentra en blanco en la hoja.

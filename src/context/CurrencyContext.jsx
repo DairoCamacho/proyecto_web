@@ -54,15 +54,24 @@ export const CurrencyProvider = ({ children }) => {
   const formatPrice = (amountOrActivity, targetCurrency = currency, options = {}) => {
     const { showCode = true } = options;
 
-    // If passed an activity object that has priceUSD or priceEUR directly
+    // If passed an activity object that has priceUSD, priceEUR or couple pricing directly
     if (amountOrActivity && typeof amountOrActivity === "object") {
+      if (options.isCouple || options.couple) {
+        if (targetCurrency === "USD" && amountOrActivity.priceForCouplesUSD !== undefined) {
+          return `$${amountOrActivity.priceForCouplesUSD}${showCode ? " USD" : ""}`;
+        }
+        if (targetCurrency === "EUR" && amountOrActivity.priceForCouplesEUR !== undefined) {
+          return `€${amountOrActivity.priceForCouplesEUR}${showCode ? " EUR" : ""}`;
+        }
+        return formatPrice(amountOrActivity.priceForCouplesCOP || amountOrActivity.price2, targetCurrency, options);
+      }
       if (targetCurrency === "USD" && amountOrActivity.priceUSD !== undefined) {
         return `$${amountOrActivity.priceUSD}${showCode ? " USD" : ""}`;
       }
       if (targetCurrency === "EUR" && amountOrActivity.priceEUR !== undefined) {
         return `€${amountOrActivity.priceEUR}${showCode ? " EUR" : ""}`;
       }
-      return formatPrice(amountOrActivity.price, targetCurrency, options);
+      return formatPrice(amountOrActivity.priceCOP || amountOrActivity.price, targetCurrency, options);
     }
 
     const cleanCOP = parseCOP(amountOrActivity);

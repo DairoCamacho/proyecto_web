@@ -1,9 +1,9 @@
 /**
- * Script de Sincronización del Catálogo de Actividades desde Google Sheets
+ * Script de Sincronización del Catálogo de Actividades y Combos desde Google Sheets
  * 
  * Uso:
  *   yarn sync:catalog
- *   node scripts/sync-catalog.js [--sheet-id=<ID>] [--local-csv=<PATH>]
+ *   node scripts/sync-catalog.js [--sheet-id=<ID>]
  */
 
 const fs = require('fs');
@@ -13,7 +13,11 @@ const http = require('http');
 const { URL } = require('url');
 const { z } = require('zod');
 
-// Cargar variables de entorno desde .env manualmente para no requerir dotenv
+// Tasas de cambio oficiales para fallback de precios
+const EXCHANGE_RATE_COP_TO_USD = 3184;
+const EXCHANGE_RATE_COP_TO_EUR = 3576;
+
+// Cargar variables de entorno desde .env manualmente para no requerir dependencias externas
 function loadEnv() {
   const envPath = path.resolve(__dirname, '../.env');
   if (fs.existsSync(envPath)) {
@@ -36,13 +40,13 @@ function loadEnv() {
 
 loadEnv();
 
-// Iconos válidos soportados por iconMap en TourDetail.jsx
+// Iconos válidos soportados por iconMap en componentes
 const VALID_ICONS = new Set([
   'FileText', 'WineOff', 'Shield', 'Route', 'ClipboardList', 'Droplets',
   'Mountain', 'Gauge', 'Eye', 'Truck', 'Infinity', 'Flame', 'Target',
   'ShieldCheck', 'Shirt', 'Users', 'Trees', 'Waves', 'Utensils', 'Bike',
   'UserCheck', 'Camera', 'Zap', 'AlertTriangle', 'CheckCircle', 'Sandwich',
-  'CreditCard', 'Baby', 'HardHat'
+  'CreditCard', 'Baby', 'HardHat', 'Soup', 'WavesLadder', 'CircleParking', 'Bubbles'
 ]);
 
 // Mapeo contextual para palabras clave si no se especifica icono o no es válido
@@ -53,13 +57,17 @@ function resolveIcon(rawIcon, text, defaultFallback = 'Zap') {
 
   const lower = (text || '').toLowerCase();
   if (lower.includes('almuerzo') || lower.includes('fiambre') || lower.includes('snack') || lower.includes('fruta')) return 'Sandwich';
+  if (lower.includes('sopa') || lower.includes('comida') || lower.includes('campesino')) return 'Soup';
   if (lower.includes('casco')) return 'HardHat';
   if (lower.includes('seguro') || lower.includes('póliza') || lower.includes('asistencia')) return 'ShieldCheck';
   if (lower.includes('guía') || lower.includes('instructor') || lower.includes('piloto')) return 'UserCheck';
   if (lower.includes('foto') || lower.includes('cámara') || lower.includes('video')) return 'Camera';
   if (lower.includes('cuatrimoto') || lower.includes('moto') || lower.includes('bici')) return 'Bike';
   if (lower.includes('buggy') || lower.includes('carro') || lower.includes('auto') || lower.includes('transporte')) return 'Truck';
-  if (lower.includes('río') || lower.includes('charco') || lower.includes('agua') || lower.includes('cascada')) return 'Droplets';
+  if (lower.includes('piscina') || lower.includes('alberca')) return 'WavesLadder';
+  if (lower.includes('parqueadero') || lower.includes('parking')) return 'CircleParking';
+  if (lower.includes('charco') || lower.includes('burbuja') || lower.includes('cascada')) return 'Bubbles';
+  if (lower.includes('río') || lower.includes('agua')) return 'Droplets';
   if (lower.includes('balsa') || lower.includes('rafting') || lower.includes('kayak') || lower.includes('embalse') || lower.includes('lancha')) return 'Waves';
   if (lower.includes('montaña') || lower.includes('roca') || lower.includes('sendero') || lower.includes('terreno')) return 'Mountain';
   if (lower.includes('edad') || lower.includes('pago') || lower.includes('tarjeta') || lower.includes('documento')) return 'CreditCard';
@@ -72,7 +80,7 @@ function resolveIcon(rawIcon, text, defaultFallback = 'Zap') {
   return defaultFallback;
 }
 
-// Parser de CSV estándar conforme a RFC 4180
+// Parser de CSV estándar conforme a RFC 4180 con detección inteligente de fila de cabecera
 function parseCsv(content) {
   const rows = [];
   let currentRow = [];
@@ -116,26 +124,44 @@ function parseCsv(content) {
   }
 
   if (rows.length < 2) {
-    throw new Error('El archivo CSV no contiene suficientes filas (se requiere encabezado y al menos una fila de datos).');
+    throw new Error('El archivo CSV no contiene suficientes filas.');
   }
 
-  const headers = rows[0].map(h => h.replace(/^["']|["']$/g, '').trim());
+  // Localizar la fila de encabezados (que contenga "id" y "destinationId" o "name")
+  let headerIndex = rows.findIndex(r => {
+    const cleaned = r.map(c => c.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    return cleaned.includes('id') && (cleaned.includes('destinationid') || cleaned.includes('name'));
+  });
+
+  if (headerIndex === -1) {
+    // Si no se detecta explícitamente, asumir la fila 0
+    headerIndex = 0;
+  }
+
+  const headers = rows[headerIndex].map(h => h.replace(/^["']|["']$/g, '').trim());
   const data = [];
 
-  for (let r = 1; r < rows.length; r++) {
+  for (let r = headerIndex + 1; r < rows.length; r++) {
     const row = rows[r];
+    // Ignorar filas totalmente vacías
+    if (!row.some(cell => cell.length > 0)) continue;
+
     const obj = {};
     headers.forEach((h, idx) => {
+      if (!h) return;
       let val = row[idx] !== undefined ? row[idx] : '';
       if (val.startsWith('"') && val.endsWith('"')) {
         val = val.slice(1, -1);
       }
       obj[h] = val;
     });
-    data.push(obj);
+    // Solo agregar filas que tengan al menos id o name
+    if (obj.id || obj.name) {
+      data.push(obj);
+    }
   }
 
-  return data;
+  return { headers, data };
 }
 
 // Parsers de campos con delimitadores '|'
@@ -202,8 +228,26 @@ function parseGallery(raw) {
     .filter(Boolean);
 }
 
-// Esquema Zod de validación
-const RawRowSchema = z.object({
+function parseNumberList(raw) {
+  if (!raw) return [];
+  return raw
+    .split('|')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => parseInt(s, 10))
+    .filter(n => !isNaN(n));
+}
+
+function parseStringList(raw) {
+  if (!raw) return [];
+  return raw
+    .split('|')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+// Esquema Zod de validación para Tours
+const RawTourRowSchema = z.object({
   id: z.string().min(1, 'El ID es obligatorio'),
   destinationId: z.string().min(1, 'El destinationId es obligatorio'),
   category: z.string().min(1, 'La categoría es obligatoria'),
@@ -213,8 +257,10 @@ const RawRowSchema = z.object({
   price: z.string().optional(),
   priceForCouplesCOP: z.string().optional(),
   price2: z.string().optional(),
-  priceUSD: z.string().optional().default('0'),
+  priceUSD: z.string().optional().default(''),
+  priceForCouplesUSD: z.string().optional().default(''),
   priceEUR: z.string().optional().default(''),
+  priceForCouplesEUR: z.string().optional().default(''),
   individual: z.string().optional().default('individual'),
   pareja: z.string().optional().default('pareja'),
   capacidad: z.string().optional().default(''),
@@ -229,7 +275,40 @@ const RawRowSchema = z.object({
   gallery: z.string().optional().default('')
 });
 
-// Función para descargar HTTP / HTTPS con soporte de redirecciones (301, 302, 307)
+// Esquema Zod de validación para Combos (Special Services)
+const RawComboRowSchema = z.object({
+  id: z.string().min(1, 'El ID del combo es obligatorio'),
+  destinationId: z.string().min(1, 'El destinationId es obligatorio'),
+  category: z.string().min(1, 'La categoría es obligatoria'),
+  name: z.string().min(1, 'El nombre del combo es obligatorio'),
+  name2: z.string().optional().default(''),
+  shortDescription: z.string().optional().default(''),
+  priceCOP: z.string().optional(),
+  price: z.string().optional(),
+  priceForCouplesCOP: z.string().optional(),
+  price2: z.string().optional(),
+  priceUSD: z.string().optional().default(''),
+  priceForCouplesUSD: z.string().optional().default(''),
+  priceEUR: z.string().optional().default(''),
+  priceForCouplesEUR: z.string().optional().default(''),
+  individualPrice: z.string().optional().default(''),
+  individual: z.string().optional().default('individual'),
+  pareja: z.string().optional().default('pareja'),
+  capacidad: z.string().optional().default(''),
+  duration: z.string().optional().default(''),
+  difficulty: z.string().optional().default('Fácil'),
+  image: z.string().optional().default(''),
+  fullDescription: z.string().optional().default(''),
+  toursPermitidos: z.string().optional().default(''),
+  servicePermitidos: z.string().optional().default(''),
+  features: z.string().optional().default(''),
+  included: z.string().optional().default(''),
+  itinerary: z.string().optional().default(''),
+  requirements: z.string().optional().default(''),
+  gallery: z.string().optional().default('')
+});
+
+// Función para descargar HTTP / HTTPS con soporte de redirecciones
 function fetchWithRedirects(urlStr, maxRedirects = 5) {
   return new Promise((resolve, reject) => {
     if (maxRedirects <= 0) {
@@ -271,50 +350,90 @@ function fetchWithRedirects(urlStr, maxRedirects = 5) {
   });
 }
 
-async function getCsvContent() {
-  const args = process.argv.slice(2);
-  const localCsvArg = args.find(a => a.startsWith('--local-csv='));
-  const sheetIdArg = args.find(a => a.startsWith('--sheet-id='));
-
-  if (localCsvArg) {
-    const customPath = localCsvArg.split('=')[1];
-    console.log(`[Sync] Leyendo CSV local especificado: ${customPath}`);
-    return {
-      content: fs.readFileSync(path.resolve(customPath), 'utf-8'),
-      source: 'local-arg'
-    };
-  }
-
-  const sheetId = sheetIdArg
-    ? sheetIdArg.split('=')[1]
-    : (process.env.REACT_APP_GOOGLE_SHEET_ID || process.env.GOOGLE_SHEET_ID);
+// Descargar o leer CSV para una hoja dada ('Tours' o 'Combos')
+async function getSheetContent(sheetName, templateFilename) {
+  const sheetId = process.env.REACT_APP_GOOGLE_SHEET_ID || process.env.GOOGLE_SHEET_ID;
 
   if (sheetId && sheetId.trim().length > 0) {
-    const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId.trim()}/gviz/tq?tqx=out:csv&sheet=Tours`;
-    console.log(`[Sync] Conectando con Google Sheets (ID: ${sheetId.trim()})...`);
+    const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId.trim()}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
     try {
       const csv = await fetchWithRedirects(sheetUrl);
-      console.log(`[Sync] Datos descargados exitosamente desde Google Sheets.`);
       return {
         content: csv,
         source: 'google'
       };
     } catch (err) {
-      console.warn(`[Sync][AVISO] No se pudo descargar desde Google Sheets: ${err.message}`);
-      console.warn(`[Sync][AVISO] Utilizando plantilla local de respaldo para proteger la compilación...`);
+      console.warn(`[Sync][AVISO] No se pudo descargar la pestaña '${sheetName}' desde Google Sheets: ${err.message}`);
     }
   }
 
-  const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
+  const templatePath = path.resolve(__dirname, `../public/templates/${templateFilename}`);
   if (fs.existsSync(templatePath)) {
-    console.log(`[Sync] Leyendo plantilla local: ${templatePath}`);
     return {
       content: fs.readFileSync(templatePath, 'utf-8'),
       source: 'template'
     };
   }
 
-  throw new Error(`No se encontró fuente de datos ni plantilla en: ${templatePath}`);
+  throw new Error(`No se encontró fuente de datos remota ni plantilla en: ${templatePath}`);
+}
+
+// Procesar precios con soporte para 6 columnas y fallback automático
+function computePrices(baseCopRaw, couplesCopRaw, usdRaw, couplesUsdRaw, eurRaw, couplesEurRaw) {
+  const baseCop = (baseCopRaw || '').trim();
+  const couplesCop = (couplesCopRaw || '').trim();
+  const cleanBase = parseInt(baseCop.replace(/[^0-9]/g, ''), 10) || 0;
+  const cleanCouples = parseInt(couplesCop.replace(/[^0-9]/g, ''), 10) || 0;
+
+  // Precios Individuales USD / EUR
+  let finalUsd = undefined;
+  if (usdRaw && usdRaw.trim() !== '') {
+    const parsed = parseFloat(usdRaw);
+    if (!isNaN(parsed)) finalUsd = parsed;
+  }
+  if (finalUsd === undefined && cleanBase > 0) {
+    finalUsd = Math.round(cleanBase / EXCHANGE_RATE_COP_TO_USD);
+  }
+
+  let finalEur = undefined;
+  if (eurRaw && eurRaw.trim() !== '') {
+    const parsed = parseFloat(eurRaw);
+    if (!isNaN(parsed)) finalEur = parsed;
+  }
+  if (finalEur === undefined && cleanBase > 0) {
+    finalEur = Math.round(cleanBase / EXCHANGE_RATE_COP_TO_EUR);
+  }
+
+  // Precios Pareja USD / EUR
+  let finalCouplesUsd = undefined;
+  if (couplesUsdRaw && couplesUsdRaw.trim() !== '') {
+    const parsed = parseFloat(couplesUsdRaw);
+    if (!isNaN(parsed)) finalCouplesUsd = parsed;
+  }
+  if (finalCouplesUsd === undefined && cleanCouples > 0) {
+    finalCouplesUsd = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_USD);
+  }
+
+  let finalCouplesEur = undefined;
+  if (couplesEurRaw && couplesEurRaw.trim() !== '') {
+    const parsed = parseFloat(couplesEurRaw);
+    if (!isNaN(parsed)) finalCouplesEur = parsed;
+  }
+  if (finalCouplesEur === undefined && cleanCouples > 0) {
+    finalCouplesEur = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_EUR);
+  }
+
+  return {
+    priceCOP: baseCop,
+    priceForCouplesCOP: couplesCop || undefined,
+    priceUSD: finalUsd !== undefined ? finalUsd : 0,
+    priceForCouplesUSD: finalCouplesUsd,
+    priceEUR: finalEur,
+    priceForCouplesEUR: finalCouplesEur,
+    // Alias de retrocompatibilidad
+    price: baseCop,
+    price2: couplesCop || undefined
+  };
 }
 
 async function main() {
@@ -322,38 +441,53 @@ async function main() {
   console.log('   SINCRONIZADOR DE CATÁLOGO (GOOGLE SHEETS / CSV)  ');
   console.log('====================================================');
 
-  const { content: csvContent, source } = await getCsvContent();
-  const rawRows = parseCsv(csvContent);
-  console.log(`[Sync] ${rawRows.length} filas leídas del documento.`);
+  const sheetId = process.env.REACT_APP_GOOGLE_SHEET_ID || process.env.GOOGLE_SHEET_ID;
+  if (sheetId) {
+    console.log(`[Sync] ID de Google Sheets activo: ${sheetId.trim()}`);
+  }
+
+  // ----------------------------------------------------
+  // 1. PROCESAMIENTO DE TOURS (ACTIVIDADES)
+  // ----------------------------------------------------
+  console.log('\n[1/2] Sincronizando Actividades (pestaña Tours)...');
+  const toursResult = await getSheetContent('Tours', 'catalogo_actividades_template.csv');
+  const { data: rawTours } = parseCsv(toursResult.content);
+  console.log(`[Sync] ${rawTours.length} filas leídas para Tours (fuente: ${toursResult.source}).`);
 
   const validatedTours = [];
-  const errors = [];
+  const tourErrors = [];
 
-  rawRows.forEach((row, index) => {
-    const rowNumber = index + 2; // +2 por encabezado y base 1
-    const parseResult = RawRowSchema.safeParse(row);
+  rawTours.forEach((row, index) => {
+    const rowNumber = index + 2;
+    const parseResult = RawTourRowSchema.safeParse(row);
 
     if (!parseResult.success) {
-      errors.push(`Fila ${rowNumber} [${row.name || 'Sin nombre'}]: ${parseResult.error.issues.map(i => i.message).join(', ')}`);
+      tourErrors.push(`Fila ${rowNumber} [${row.name || 'Sin nombre'}]: ${parseResult.error.issues.map(i => i.message).join(', ')}`);
       return;
     }
 
     const data = parseResult.data;
     const numericId = parseInt(data.id, 10);
     if (isNaN(numericId)) {
-      errors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
+      tourErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
       return;
     }
 
     const basePrice = (data.priceCOP || data.price || '').trim();
     if (!basePrice) {
-      errors.push(`Fila ${rowNumber} [${row.name || 'Sin nombre'}]: El precio base (priceCOP) es obligatorio.`);
+      tourErrors.push(`Fila ${rowNumber} [${data.name}]: El precio base (priceCOP) es obligatorio.`);
       return;
     }
 
     const couplesPrice = (data.priceForCouplesCOP || data.price2 || '').trim();
-    const numericUsd = parseFloat(data.priceUSD) || 0;
-    const numericEur = data.priceEUR ? parseFloat(data.priceEUR) : undefined;
+    const prices = computePrices(
+      basePrice,
+      couplesPrice,
+      data.priceUSD,
+      data.priceForCouplesUSD,
+      data.priceEUR,
+      data.priceForCouplesEUR
+    );
 
     const tour = {
       id: numericId,
@@ -361,13 +495,7 @@ async function main() {
       category: data.category.trim().toLowerCase(),
       name: data.name.trim(),
       shortDescription: data.shortDescription.trim(),
-      priceCOP: basePrice,
-      priceForCouplesCOP: couplesPrice || undefined,
-      priceUSD: numericUsd,
-      priceEUR: (numericEur !== undefined && !isNaN(numericEur)) ? numericEur : undefined,
-      // Alias de retrocompatibilidad para componentes UI existentes
-      price: basePrice,
-      price2: couplesPrice || undefined,
+      ...prices,
       individual: data.individual.trim() || undefined,
       pareja: data.pareja.trim() || undefined,
       capacidad: data.capacidad.trim() || undefined,
@@ -385,59 +513,214 @@ async function main() {
     validatedTours.push(tour);
   });
 
-  if (errors.length > 0) {
-    console.error(`\n[Sync][ERROR] Se encontraron ${errors.length} errores de validación:`);
-    errors.forEach(e => console.error(`  - ${e}`));
-    throw new Error('La sincronización se detuvo para evitar corrupción de datos.');
+  if (tourErrors.length > 0) {
+    console.error(`\n[Sync][ERROR] Se encontraron ${tourErrors.length} errores en Tours:`);
+    tourErrors.forEach(e => console.error(`  - ${e}`));
+    throw new Error('La sincronización se detuvo por errores en Tours.');
   }
 
-  // Escritura atómica a src/data/tours.generated.json y src/data/tours.generated.js
+  // ----------------------------------------------------
+  // 2. PROCESAMIENTO DE COMBOS (SPECIAL SERVICES)
+  // ----------------------------------------------------
+  console.log('\n[2/2] Sincronizando Combos (pestaña Combos)...');
+  let combosResult;
+  try {
+    combosResult = await getSheetContent('Combos', 'catalogo_combos_template.csv');
+  } catch (err) {
+    console.warn(`[Sync][AVISO] Falló obtención de Combos remota: ${err.message}. Usando plantilla local.`);
+    const fallbackPath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
+    combosResult = {
+      content: fs.readFileSync(fallbackPath, 'utf-8'),
+      source: 'template'
+    };
+  }
+
+  const { data: rawCombos } = parseCsv(combosResult.content);
+  console.log(`[Sync] ${rawCombos.length} filas leídas para Combos (fuente: ${combosResult.source}).`);
+
+  let validatedCombos = [];
+  const comboErrors = [];
+
+  rawCombos.forEach((row, index) => {
+    const rowNumber = index + 2;
+    const parseResult = RawComboRowSchema.safeParse(row);
+
+    if (!parseResult.success) {
+      comboErrors.push(`Fila ${rowNumber} [${row.name || 'Sin nombre'}]: ${parseResult.error.issues.map(i => i.message).join(', ')}`);
+      return;
+    }
+
+    const data = parseResult.data;
+    const numericId = parseInt(data.id, 10);
+    if (isNaN(numericId)) {
+      comboErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
+      return;
+    }
+
+    const basePrice = (data.priceCOP || data.price || '').trim();
+    if (!basePrice) {
+      comboErrors.push(`Fila ${rowNumber} [${data.name}]: El precio base (priceCOP) es obligatorio.`);
+      return;
+    }
+
+    const couplesPrice = (data.priceForCouplesCOP || data.price2 || '').trim();
+    const prices = computePrices(
+      basePrice,
+      couplesPrice,
+      data.priceUSD,
+      data.priceForCouplesUSD,
+      data.priceEUR,
+      data.priceForCouplesEUR
+    );
+
+    const combo = {
+      id: numericId,
+      destinationId: data.destinationId.trim().toLowerCase(),
+      category: data.category.trim().toLowerCase(),
+      name: data.name.trim(),
+      name2: (data.name2 || data.name).trim(),
+      shortDescription: data.shortDescription.trim(),
+      ...prices,
+      individualPrice: (data.individualPrice || basePrice).trim(),
+      individual: data.individual.trim() || undefined,
+      pareja: data.pareja.trim() || undefined,
+      capacidad: data.capacidad.trim() || undefined,
+      duration: data.duration.trim() || undefined,
+      difficulty: data.difficulty.trim() || 'Fácil',
+      toursPermitidos: parseNumberList(data.toursPermitidos),
+      servicePermitidos: parseStringList(data.servicePermitidos),
+      image: data.image.trim() || '../img/dia de sol/6.jpg',
+      fullDescription: data.fullDescription.trim(),
+      features: parseListWithIcons(data.features, 'Zap'),
+      included: parseListWithIcons(data.included, 'CheckCircle'),
+      itinerary: parseItinerary(data.itinerary),
+      requirements: parseListWithIcons(data.requirements, 'AlertTriangle'),
+      gallery: parseGallery(data.gallery)
+    };
+
+    validatedCombos.push(combo);
+  });
+
+  // Si la pestaña Combos descargada de Google no tiene combos reales (por ejemplo si contiene un borrador de actividades con toursPermitidos vacío),
+  // recurrir a la plantilla local para no romper los combos del sitio (Plan Día de Sol)
+  const hasRealCombos = validatedCombos.some(c => (c.toursPermitidos && c.toursPermitidos.length > 0) || c.category === 'dia-de-sol' || c.category === 'combo');
+
+  if (comboErrors.length > 0 || validatedCombos.length === 0 || !hasRealCombos) {
+    if (combosResult.source === 'google') {
+      console.warn(`\n[Sync][AVISO] La pestaña 'Combos' en Google Sheets aún no contiene la estructura o datos de combos (detectadas ${validatedCombos.length} filas sin rutas vinculadas o no clasificadas como combos).`);
+      console.warn(`[Sync][AVISO] Utilizando la plantilla local 'catalogo_combos_template.csv' para proteger los combos de la plataforma (ej. Plan Día de Sol).`);
+      console.warn(`[Sync][TIP] Copia el contenido de 'public/templates/catalogo_combos_template.csv' en la pestaña 'Combos' de tu Google Sheets para activarla.\n`);
+      
+      const templatePath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
+      const fallbackContent = fs.readFileSync(templatePath, 'utf-8');
+      const { data: templateCombos } = parseCsv(fallbackContent);
+      validatedCombos = [];
+      templateCombos.forEach(row => {
+        const p = RawComboRowSchema.safeParse(row);
+        if (p.success) {
+          const d = p.data;
+          const prices = computePrices(d.priceCOP || d.price, d.priceForCouplesCOP || d.price2, d.priceUSD, d.priceForCouplesUSD, d.priceEUR, d.priceForCouplesEUR);
+          validatedCombos.push({
+            id: parseInt(d.id, 10),
+            destinationId: d.destinationId.trim().toLowerCase(),
+            category: d.category.trim().toLowerCase(),
+            name: d.name.trim(),
+            name2: (d.name2 || d.name).trim(),
+            shortDescription: d.shortDescription.trim(),
+            ...prices,
+            individualPrice: (d.individualPrice || d.priceCOP || d.price).trim(),
+            individual: d.individual.trim() || undefined,
+            pareja: d.pareja.trim() || undefined,
+            capacidad: d.capacidad.trim() || undefined,
+            duration: d.duration.trim() || undefined,
+            difficulty: d.difficulty.trim() || 'Fácil',
+            toursPermitidos: parseNumberList(d.toursPermitidos),
+            servicePermitidos: parseStringList(d.servicePermitidos),
+            image: d.image.trim() || '../img/dia de sol/6.jpg',
+            fullDescription: d.fullDescription.trim(),
+            features: parseListWithIcons(d.features, 'Zap'),
+            included: parseListWithIcons(d.included, 'CheckCircle'),
+            itinerary: parseItinerary(d.itinerary),
+            requirements: parseListWithIcons(d.requirements, 'AlertTriangle'),
+            gallery: parseGallery(d.gallery)
+          });
+        }
+      });
+    } else {
+      console.error(`\n[Sync][ERROR] Se encontraron ${comboErrors.length} errores en Combos:`);
+      comboErrors.forEach(e => console.error(`  - ${e}`));
+      throw new Error('La sincronización se detuvo por errores en Combos.');
+    }
+  }
+
+  // ----------------------------------------------------
+  // 3. GENERACIÓN ATÓMICA DE ARCHIVOS ESTÁTICOS
+  // ----------------------------------------------------
   const outputDir = path.resolve(__dirname, '../src/data');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
-  const jsonOutputPath = path.join(outputDir, 'tours.generated.json');
-  const jsonTempPath = path.join(outputDir, 'tours.generated.json.tmp');
-  fs.writeFileSync(jsonTempPath, JSON.stringify(validatedTours, null, 2), 'utf-8');
-  fs.renameSync(jsonTempPath, jsonOutputPath);
+  function writeAtomicModule(filenameBase, data, varName) {
+    const jsonPath = path.join(outputDir, `${filenameBase}.json`);
+    const jsonTmp = path.join(outputDir, `${filenameBase}.json.tmp`);
+    fs.writeFileSync(jsonTmp, JSON.stringify(data, null, 2), 'utf-8');
+    fs.renameSync(jsonTmp, jsonPath);
 
-  const jsOutputPath = path.join(outputDir, 'tours.generated.js');
-  const jsTempPath = path.join(outputDir, 'tours.generated.js.tmp');
-  const jsContent = `// Archivo generado automáticamente por scripts/sync-catalog.js\n// NO MODIFICAR DIRECTAMENTE. Edita la hoja de Google Sheets y ejecuta 'yarn sync:catalog'.\n\nconst generatedTours = ${JSON.stringify(validatedTours, null, 2)};\n\nexport default generatedTours;\n`;
-  fs.writeFileSync(jsTempPath, jsContent, 'utf-8');
-  fs.renameSync(jsTempPath, jsOutputPath);
+    const jsPath = path.join(outputDir, `${filenameBase}.js`);
+    const jsTmp = path.join(outputDir, `${filenameBase}.js.tmp`);
+    const jsContent = `// Archivo generado automáticamente por scripts/sync-catalog.js\n// NO MODIFICAR DIRECTAMENTE. Edita la hoja de Google Sheets y ejecuta 'yarn sync:catalog'.\n\nconst ${varName} = ${JSON.stringify(data, null, 2)};\n\nexport default ${varName};\n`;
+    fs.writeFileSync(jsTmp, jsContent, 'utf-8');
+    fs.renameSync(jsTmp, jsPath);
 
-  // Resumen por destino
-  const summary = {};
-  validatedTours.forEach(t => {
-    summary[t.destinationId] = (summary[t.destinationId] || 0) + 1;
-  });
+    return { jsonPath, jsPath };
+  }
 
-  console.log(`\n✔ Catálogo sincronizado exitosamente en:`);
-  console.log(`  - ${jsonOutputPath}`);
-  console.log(`  - ${jsOutputPath}`);
+  const toursFiles = writeAtomicModule('tours.generated', validatedTours, 'generatedTours');
+  const combosFiles = writeAtomicModule('combos.generated', validatedCombos, 'generatedCombos');
 
-  // Si los datos se descargaron exitosamente de Google Sheets, actualizar la plantilla local de respaldo
-  if (source === 'google') {
-    const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
+  console.log(`\n✔ Datos sincronizados exitosamente:`);
+  console.log(`  - ${toursFiles.jsonPath}`);
+  console.log(`  - ${toursFiles.jsPath}`);
+  console.log(`  - ${combosFiles.jsonPath}`);
+  console.log(`  - ${combosFiles.jsPath}`);
+
+  // Actualización de respaldos locales
+  function safeBackupWrite(templateName, content) {
+    const templatePath = path.resolve(__dirname, `../public/templates/${templateName}`);
     try {
-      fs.writeFileSync(templatePath, csvContent, 'utf-8');
-      console.log(`  - ${templatePath} (plantilla de respaldo sincronizada con Google Sheets)`);
+      fs.writeFileSync(templatePath, content, 'utf-8');
+      console.log(`  - ${templatePath} (respaldo sincronizado)`);
     } catch (e) {
       if (e.code === 'EBUSY' || e.code === 'EPERM') {
-        console.warn(`\n⚠ [Aviso] No se pudo actualizar '${path.basename(templatePath)}' porque está abierto en otra aplicación (Excel / ONLYOFFICE). Cierra el archivo si deseas actualizar la copia local.`);
+        console.warn(`\n⚠ [Aviso] No se pudo actualizar '${templateName}' porque está abierto en otra aplicación.`);
       } else {
         throw e;
       }
     }
   }
-  console.log('----------------------------------------------------');
-  console.log('Resumen de actividades procesadas:');
+
+  if (toursResult.source === 'google') {
+    safeBackupWrite('catalogo_actividades_template.csv', toursResult.content);
+  }
+  if (combosResult.source === 'google' && hasRealCombos && comboErrors.length === 0) {
+    safeBackupWrite('catalogo_combos_template.csv', combosResult.content);
+  }
+
+  // ----------------------------------------------------
+  // 4. RESUMEN EN CONSOLA
+  // ----------------------------------------------------
+  console.log('\n----------------------------------------------------');
+  console.log('Resumen de actividades procesadas por destino:');
+  const summary = {};
+  validatedTours.forEach(t => {
+    summary[t.destinationId] = (summary[t.destinationId] || 0) + 1;
+  });
   Object.entries(summary).forEach(([dest, count]) => {
     console.log(`  - ${dest.toUpperCase()}: ${count} actividades`);
   });
-  console.log(`Total: ${validatedTours.length} actividades.`);
+  console.log(`Total Actividades: ${validatedTours.length}`);
+  console.log(`Total Combos: ${validatedCombos.length}`);
   console.log('====================================================\n');
 }
 

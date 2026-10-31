@@ -1,34 +1,42 @@
-# Proposal: Sincronización del Catálogo de Actividades desde Google Sheets
+# Proposal: Sincronización del Catálogo de Actividades y Combos desde Google Sheets
 
 ## Why
 
-Actualmente, las actualizaciones de actividades, precios, duraciones, requerimientos e itinerarios por ciudad en Cocorná y demás destinos turísticos requieren edición manual directa sobre el archivo `src/data/mock.js` (un archivo monolítico de más de 950 líneas en JavaScript). Esta gestión es lenta, propensa a errores de sintaxis y requiere la intervención constante de un desarrollador para modificaciones operativas que el cliente define con frecuencia. Se requiere un mecanismo ágil y no técnico mediante el cual el cliente gestione su oferta en una hoja de cálculo estructurada en Google Sheets, y un proceso automatizado sincronice y valide estos datos en tiempo de compilación local, preservando al 100% la arquitectura estática, la velocidad y la seguridad de la aplicación.
+Actualmente, las actualizaciones de actividades, combos turísticos, precios, duraciones, requerimientos e itinerarios por ciudad en Medellín y demás destinos turísticos requerían edición manual directa sobre el archivo `src/data/mock.js` (un archivo monolítico de JavaScript). Esta gestión es lenta, propensa a errores de sintaxis y requiere la intervención constante de un desarrollador para modificaciones operativas que el cliente define con frecuencia. Se requiere un mecanismo ágil y no técnico mediante el cual el cliente gestione su oferta en una hoja de cálculo estructurada en Google Sheets (pestañas `Tours` y `Combos`), y un proceso automatizado sincronice y valide estos datos en tiempo de compilación local, preservando al 100% la arquitectura estática, la velocidad y la seguridad de la aplicación.
 
 ## What Changes
 
-- **Integración de Google Sheets como fuente de datos operativa**: Creación de una plantilla estandarizada en Google Sheets accesible para el cliente (con pestañas/columnas definidas para metadatos del tour, itinerarios, incluidos, requisitos e imágenes).
-- **Script de sincronización y transformación local (`scripts/sync-catalog.js`)**: Nuevo script ejecutable mediante `yarn sync:catalog` que descarga la información de la hoja (vía exportación CSV pública o endpoint estructurado), valida la integridad de tipos (precios numéricos, identificadores válidos, destinos existentes) y genera/actualiza los datos estáticos locales en `src/data/`.
-- **Preservación del contrato de datos de `mock.js`**: Los datos sincronizados mantendrán estricta compatibilidad con los componentes actuales (`ToursSection`, `TourDetail`, `DestinationsSection`, `ModalBuggy`, `CustomPlanModal` y embudo a WhatsApp).
-- **Comandos y tooling en `package.json`**: Incorporación de los scripts `yarn sync:catalog` y pre-build hook opcional para asegurar datos frescos al compilar producción.
-- **Estandarización y claridad en columnas de precios**: Renombrado de `price` a `priceCOP`, de `price2` a `priceForCouplesCOP`, y adición de la columna `priceEUR` para tarifas fijas en Euros, organizadas en la secuencia: `priceCOP, priceForCouplesCOP, priceUSD, priceEUR`.
-- **Actualización automática del respaldo local (`catalogo_actividades_template.csv`)**: Cada sincronización exitosa desde Google Sheets actualiza automáticamente la plantilla local de respaldo en `public/templates/`, manteniendo sincronizados los datos para su consulta offline.
-- **Documentación de uso para el cliente y desarrollador**: Guía en el repositorio con el enlace a la plantilla, formato de campos y procedimiento de sincronización.
+- **Integración de Google Sheets multi-pestaña como fuente de datos operativa**: Conexión a la hoja de Google Sheets pública accesible para el cliente con dos pestañas principales:
+  1. `Tours`: Catálogo de actividades individuales y grupales por destino.
+  2. `Combos`: Paquetes y servicios especiales combinados (ej. Plan Día de Sol + Cuatrimotos).
+- **Script de sincronización y transformación local (`scripts/sync-catalog.js`)**: Script ejecutable mediante `yarn sync:catalog` o `npm run sync:catalog` que descarga la información de ambas pestañas, valida la integridad de tipos con Zod y genera los módulos estáticos en `src/data/`.
+- **Estandarización completa de columnas de precios (6 columnas)**:
+  - En `Tours` y `Combos`: `priceCOP, priceForCouplesCOP, priceUSD, priceForCouplesUSD, priceEUR, priceForCouplesEUR`.
+  - Permite definir tarifas manuales fijas para parejas tanto en USD como en EUR (`priceForCouplesUSD`, `priceForCouplesEUR`), con cálculo por tasa de cambio como respaldo si se dejan vacías.
+- **Preservación del contrato de datos de `mock.js`**: Los datos sincronizados alimentan tanto `tours` como `specialServices` manteniendo estricta compatibilidad con todos los componentes (`ToursSection`, `TourDetail`, `SpecialServicesSection`, `ServiceDetail`, `ModalBuggy`, `CustomPlanModal`, `ServiceReservationModal` y embudo a WhatsApp).
+- **Actualización automática de plantillas locales de respaldo**: Cada sincronización exitosa actualiza automáticamente tanto `public/templates/catalogo_actividades_template.csv` como `public/templates/catalogo_combos_template.csv`, manteniendo actualizados los datos para desarrollo offline o contingencia.
+- **Comandos y tooling en `package.json`**: Mantenimiento del script `"sync:catalog": "node scripts/sync-catalog.js"`.
+- **Documentación de uso para el cliente y desarrollador**: Guía en `README.md` con el formato de columnas de ambas hojas, cómo activar/desactivar registros y procedimiento de sincronización.
 
 ## Capabilities
 
 ### New Capabilities
-- `catalog-sync`: Gestión del pipeline de ingestión, validación, mapeo de iconos de Lucide, estructuración de itinerarios/incluidos y transformación de datos tabulares remotos de Google Sheets a estructuras estáticas locales listas para producción.
+- `catalog-sync`: Pipeline de ingestión, validación, mapeo de iconos de Lucide, estructuración de itinerarios/incluidos, relaciones de combos (`toursPermitidos`) y transformación de datos tabulares remotos de Google Sheets a estructuras estáticas locales listas para producción.
 
 ### Modified Capabilities
-- `tour-catalog`: Modificación de la especificación para admitir la carga dinámica/estática del catálogo de actividades a partir de la fuente de datos sincronizada, garantizando que los filtros por destino, categorías, resolución de iconos, modales especializados (`ModalBuggy`) y reservas hacia WhatsApp sigan funcionando sin interrupciones.
+- `tour-catalog`: Carga desacoplada y estática del catálogo de actividades a partir de la fuente sincronizada (`tours.generated.js`), preservando filtros, modales y reservas.
+- `special-services`: Carga desacoplada y estática de combos y servicios especiales a partir de la fuente sincronizada (`combos.generated.js`), permitiendo al cliente dar de alta o editar combos con sus rutas permitidas y detalles completos.
 
 ## Impact
 
 - **Código afectado**:
-  - `package.json`: adición de dependencias ligeras para consulta HTTP/parseo CSV si son requeridas, y nuevo script `sync:catalog`.
-  - `src/data/mock.js` (o nuevo `src/data/tours.json` / `src/data/activities.json` importado por `mock.js`): se desacopla la definición estática manual para nutrirse de la salida del sincronizador.
-  - Componentes consumidores (`src/components/ToursSection.jsx`, `src/components/TourDetail.jsx`, `src/components/DestinationsSection.jsx`): consumen los datos validados manteniendo intactos sus props y contratos.
+  - `scripts/sync-catalog.js`: Ingestión de pestañas `Tours` y `Combos`, esquemas Zod ampliados y generación de archivos JSON/JS.
+  - `public/templates/catalogo_actividades_template.csv` y `public/templates/catalogo_combos_template.csv`: Plantillas locales de respaldo.
+  - `src/data/tours.generated.json`, `src/data/tours.generated.js`.
+  - `src/data/combos.generated.json`, `src/data/combos.generated.js`.
+  - `src/data/mock.js`: Desacopla `tours` y `specialServices` importando las fuentes generadas.
+  - Componentes consumidores (`ToursSection`, `SpecialServicesSection`, modales de reserva): Consumen los datos sincronizados sin alterar sus props.
 - **APIs / Sistemas externos**:
-  - Google Sheets (vía Google Drive / exportación web pública en CSV o API de hojas de cálculo). No se requiere backend intermedio.
+  - Google Sheets (vía exportación pública CSV por pestaña `/gviz/tq?tqx=out:csv&sheet=...`). Sin backend intermediario.
 - **Flujos de reserva a WhatsApp**:
-  - Sin impacto negativo; los campos de precio, nombre y destino se preservan para que los mensajes de WhatsApp generen cotizaciones idénticas.
+  - Sin impacto negativo; las claves, identificadores y precios se preservan íntegramente.
