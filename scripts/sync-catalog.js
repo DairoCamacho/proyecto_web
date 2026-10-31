@@ -209,9 +209,12 @@ const RawRowSchema = z.object({
   category: z.string().min(1, 'La categoría es obligatoria'),
   name: z.string().min(1, 'El nombre de la actividad es obligatorio'),
   shortDescription: z.string().optional().default(''),
-  price: z.string().min(1, 'El precio base es obligatorio'),
+  priceCOP: z.string().optional(),
+  price: z.string().optional(),
+  priceForCouplesCOP: z.string().optional(),
+  price2: z.string().optional(),
   priceUSD: z.string().optional().default('0'),
-  price2: z.string().optional().default(''),
+  priceEUR: z.string().optional().default(''),
   individual: z.string().optional().default('individual'),
   pareja: z.string().optional().default('pareja'),
   capacidad: z.string().optional().default(''),
@@ -342,7 +345,15 @@ async function main() {
       return;
     }
 
+    const basePrice = (data.priceCOP || data.price || '').trim();
+    if (!basePrice) {
+      errors.push(`Fila ${rowNumber} [${row.name || 'Sin nombre'}]: El precio base (priceCOP) es obligatorio.`);
+      return;
+    }
+
+    const couplesPrice = (data.priceForCouplesCOP || data.price2 || '').trim();
     const numericUsd = parseFloat(data.priceUSD) || 0;
+    const numericEur = data.priceEUR ? parseFloat(data.priceEUR) : undefined;
 
     const tour = {
       id: numericId,
@@ -350,9 +361,13 @@ async function main() {
       category: data.category.trim().toLowerCase(),
       name: data.name.trim(),
       shortDescription: data.shortDescription.trim(),
-      price: data.price.trim(),
+      priceCOP: basePrice,
+      priceForCouplesCOP: couplesPrice || undefined,
       priceUSD: numericUsd,
-      price2: data.price2.trim() || undefined,
+      priceEUR: (numericEur !== undefined && !isNaN(numericEur)) ? numericEur : undefined,
+      // Alias de retrocompatibilidad para componentes UI existentes
+      price: basePrice,
+      price2: couplesPrice || undefined,
       individual: data.individual.trim() || undefined,
       pareja: data.pareja.trim() || undefined,
       capacidad: data.capacidad.trim() || undefined,
@@ -406,10 +421,16 @@ async function main() {
   // Si los datos se descargaron exitosamente de Google Sheets, actualizar la plantilla local de respaldo
   if (source === 'google') {
     const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
-    const tempTemplatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv.tmp');
-    fs.writeFileSync(tempTemplatePath, csvContent, 'utf-8');
-    fs.renameSync(tempTemplatePath, templatePath);
-    console.log(`  - ${templatePath} (plantilla de respaldo sincronizada con Google Sheets)`);
+    try {
+      fs.writeFileSync(templatePath, csvContent, 'utf-8');
+      console.log(`  - ${templatePath} (plantilla de respaldo sincronizada con Google Sheets)`);
+    } catch (e) {
+      if (e.code === 'EBUSY' || e.code === 'EPERM') {
+        console.warn(`\n⚠ [Aviso] No se pudo actualizar '${path.basename(templatePath)}' porque está abierto en otra aplicación (Excel / ONLYOFFICE). Cierra el archivo si deseas actualizar la copia local.`);
+      } else {
+        throw e;
+      }
+    }
   }
   console.log('----------------------------------------------------');
   console.log('Resumen de actividades procesadas:');

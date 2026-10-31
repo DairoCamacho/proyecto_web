@@ -19,15 +19,15 @@ El sistema DEBE (SHALL) permitir la consulta y descarga de datos tabulares publi
 - **THEN** el script debe emitir un mensaje de advertencia claro en consola y abortar la sincronización sin sobrescribir ni corromper los archivos de datos locales previos.
 
 ### Requirement: Validación de esquema e integridad de datos
-El sistema DEBE (SHALL) validar que cada fila procesada cumpla con el esquema requerido: identificadores únicos, destino válido (`medellin`, `cartagena`, `mexico`, `espana`), categorías existentes y valores de precio en formatos numéricos válidos en COP y USD.
+El sistema DEBE (SHALL) validar que cada fila procesada cumpla con el esquema requerido: identificadores únicos, destino válido (`medellin`, `cartagena`, `mexico`, `espana`), categorías existentes y valores de precio estructurados con `priceCOP` obligatorio y las tarifas opcionales `priceForCouplesCOP`, `priceUSD` y `priceEUR`.
 
 #### Scenario: Validación exitosa de registros completos
-- **GIVEN** una fila con todos los campos obligatorios diligenciados (id, destino, nombre, precios numéricos y duración)
+- **GIVEN** una fila con todos los campos obligatorios diligenciados (id, destino, nombre, priceCOP numérico y duración)
 - **WHEN** el validador procesa el registro
 - **THEN** el registro es admitido para la transformación sin emitir errores de validación.
 
 #### Scenario: Detección de fila con precios o destino inválido
-- **GIVEN** una fila que contiene un destino no registrado o precios no convertibles a número
+- **GIVEN** una fila que contiene un destino no registrado o priceCOP no convertible a número
 - **WHEN** el validador examina el registro
 - **THEN** el script debe registrar un error descriptivo con el número de fila y nombre del tour, impidiendo la generación de datos corruptos.
 
@@ -56,3 +56,8 @@ El script DEBE (SHALL) generar un archivo de datos estáticos estructurado (`.js
 - **GIVEN** que el script ha descargado y validado exitosamente el contenido más reciente desde Google Sheets
 - **WHEN** se generan los archivos estáticos de catálogo
 - **THEN** el script DEBE (SHALL) además sobrescribir el archivo local `public/templates/catalogo_actividades_template.csv` con el CSV descargado, asegurando que el respaldo local refleje la última versión de la nube.
+
+#### Scenario: Mapeo de precios y alias de retrocompatibilidad
+- **GIVEN** registros con `priceCOP`, `priceForCouplesCOP`, `priceUSD` y `priceEUR`
+- **WHEN** se generan los archivos de datos estáticos en `src/data/`
+- **THEN** cada objeto de actividad DEBE (SHALL) incluir las propiedades `priceCOP`, `priceForCouplesCOP`, `priceUSD` y `priceEUR`, conservando adicionalmente los alias `price` (igual a `priceCOP`) y `price2` (igual a `priceForCouplesCOP`) para no romper componentes existentes.

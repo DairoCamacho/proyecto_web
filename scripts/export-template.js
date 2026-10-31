@@ -17,9 +17,10 @@ const headers = [
   'category',
   'name',
   'shortDescription',
-  'price',
+  'priceCOP',
+  'priceForCouplesCOP',
   'priceUSD',
-  'price2',
+  'priceEUR',
   'individual',
   'pareja',
   'capacidad',
@@ -41,15 +42,20 @@ const rows = tours.map(t => {
   const reqStr = (t.requirements || []).map(r => r.icon ? `${r.text}:${r.icon}` : r.text).join(' | ');
   const galleryStr = (t.gallery || []).join(' | ');
 
+  const rawCop = t.priceCOP || t.price || '';
+  const cleanCop = parseInt(String(rawCop).replace(/[^0-9]/g, ''), 10) || 0;
+  const eurVal = t.priceEUR !== undefined ? t.priceEUR : (cleanCop ? Math.round(cleanCop / 3576) : '');
+
   return [
     escapeCsvCell(t.id),
     escapeCsvCell(t.destinationId),
     escapeCsvCell(t.category),
     escapeCsvCell(t.name),
     escapeCsvCell(t.shortDescription),
-    escapeCsvCell(t.price),
-    escapeCsvCell(t.priceUSD || ''),
-    escapeCsvCell(t.price2 || ''),
+    escapeCsvCell(rawCop),
+    escapeCsvCell(t.priceForCouplesCOP || t.price2 || ''),
+    escapeCsvCell(t.priceUSD !== undefined ? t.priceUSD : ''),
+    escapeCsvCell(eurVal),
     escapeCsvCell(t.individual || ''),
     escapeCsvCell(t.pareja || ''),
     escapeCsvCell(t.capacidad || ''),
@@ -73,5 +79,19 @@ if (!fs.existsSync(templateDir)) {
 }
 
 const outputPath = path.join(templateDir, 'catalogo_actividades_template.csv');
-fs.writeFileSync(outputPath, csvContent, 'utf-8');
-console.log(`Plantilla CSV generada exitosamente en: ${outputPath} (${tours.length} actividades exportadas)`);
+const updatedCopyPath = path.join(templateDir, 'catalogo_actividades_template_updated.csv');
+
+// Guardar siempre una copia limpia actualizada
+fs.writeFileSync(updatedCopyPath, csvContent, 'utf-8');
+
+try {
+  fs.writeFileSync(outputPath, csvContent, 'utf-8');
+  console.log(`Plantilla CSV generada exitosamente en: ${outputPath} (${tours.length} actividades exportadas)`);
+} catch (e) {
+  if (e.code === 'EBUSY' || e.code === 'EPERM') {
+    console.warn(`\n⚠ [Aviso] El archivo '${path.basename(outputPath)}' está abierto en otra aplicación (ej. Excel / ONLYOFFICE).`);
+    console.warn(`  Se guardó la versión con el nuevo orden en '${path.basename(updatedCopyPath)}'. Cierra el editor para actualizar el archivo principal.`);
+  } else {
+    throw e;
+  }
+}

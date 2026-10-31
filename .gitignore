@@ -27,3 +27,5 @@ yarn-error.log*
 .antigravity/
 .gemini/
 temporal - no agregar al repositorio/
+.~lock.*#
+*.tmp

@@ -26,13 +26,20 @@ El catálogo de actividades y tours turísticos vive actualmente en `src/data/mo
   - *Google Sheets API v4:* Requiere credenciales de Service Account JSON, configuración de Google Cloud y manejo de cuotas complejas innecesarias para una consulta local de build.
 
 ### 2. Formato de Columnas y Manejo de Datos Anidados
-- **Decisión:** Cada fila representará un tour. Los campos planos (`id`, `destinationId`, `category`, `name`, `price`, `priceUSD`, `duration`, `difficulty`, etc.) ocuparán columnas individuales. Los campos complejos se formatearán con delimitadores estándar:
+- **Decisión:** Cada fila representará un tour con encabezados estandarizados y orden estricto de precios:
+  `id, destinationId, category, name, shortDescription, priceCOP, priceForCouplesCOP, priceUSD, priceEUR, individual, pareja, capacidad, duration, difficulty, image, features, fullDescription, included, itinerary, requirements, gallery`
+  - `priceCOP`: Tarifa base o individual en pesos colombianos (obligatoria).
+  - `priceForCouplesCOP`: Tarifa en pareja o compartida en pesos colombianos (opcional).
+  - `priceUSD`: Tarifa en dólares USD (opcional, número).
+  - `priceEUR`: Tarifa en euros EUR (opcional, número).
+  Los campos complejos se formatearán con delimitadores estándar:
   - `features`: `Terrenos variados:Mountain | Rutas panorámicas:Eye | 2 charcos:Droplets`
   - `included`: `Fiambre tradicional:Sandwich | Cuatrimoto 200cc:Bike | Casco DOT:HardHat`
   - `itinerary`: `1:Bienvenida y preparación:Registro y firma de documentos | 2:Off-road:Al primer Charco Las Arenosas`
   - `requirements`: `+8 años:CreditCard | Ropa cómoda:Shirt | Sobriedad:WineOff`
   - `gallery`: `../img/nivel 2/1.webp | ../img/nivel 2/2.webp | ../img/nivel 2/3.webp`
 - **Mapeo de iconos:** Si el cliente omite el `:IconName` (ej. simplemente escribe `Fiambre tradicional`), el script asignará automáticamente un icono contextual predeterminado (ej. `CheckCircle2` o regla de palabras clave).
+- **Retrocompatibilidad en salida:** El script genera las propiedades normalizadas (`priceCOP`, `priceForCouplesCOP`, `priceUSD`, `priceEUR`) y además inyecta los alias `price: priceCOP` y `price2: priceForCouplesCOP` para que ningún componente JSX deba ser modificado.
 
 ### 3. Validación de Datos con Zod
 - **Decisión:** Usar `zod` (que ya está instalado como dependencia en `package.json`) dentro de `scripts/sync-catalog.js` para validar el esquema de cada tour antes de generar los archivos finales.

@@ -88,8 +88,13 @@ npm run sync:catalog
 > [!NOTE]
 > Si no se configura un ID de Google Sheets o no hay conexión a internet, el script utilizará automáticamente la plantilla local de respaldo para que el proyecto nunca se rompa.
 
-### 4. Formato de Campos Complejos en la Hoja
+### 4. Formato de Columnas en la Hoja
 Para mantener la hoja en una sola fila por tour sin complicaciones para el cliente:
+- **Columnas de Precios (en orden):**
+  - `priceCOP`: Tarifa individual o precio base en COP (ej. `185.000`).
+  - `priceForCouplesCOP`: Tarifa de pareja en COP para vehículos compartidos (ej. `238.000` o `4 Puestos` en Buggy).
+  - `priceUSD`: Precio opcional en Dólares USD (número, ej. `46`).
+  - `priceEUR`: Precio opcional en Euros EUR (número, ej. `42`). Si se deja vacío, la web lo calcula automáticamente desde el precio COP.
 - **Características / Incluidos / Requisitos:** Separa cada ítem con una barra vertical `|`. Puedes incluir opcionalmente el nombre del icono de Lucide separado por `:` (ej: `Almuerzo campestre:Sandwich | Casco DOT:HardHat`). Si no se indica icono, se asigna uno automáticamente según palabras clave.
 - **Itinerario:** Formato `Paso:Actividad:Descripción` separados por `|` (ej: `1:Bienvenida:Recepción y registro | 2:Ruta:Off-road por senderos`).
 - **Galería:** Rutas o URLs separadas por `|` (ej: `../img/nivel 2/1.webp | ../img/nivel 2/2.webp`).

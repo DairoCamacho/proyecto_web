@@ -12,6 +12,8 @@
 - [x] 2.3 Implementar los parsers de campos complejos (`features`, `included`, `itinerary`, `requirements`, `gallery`) con soporte de delimitadores `|` y mapeo de iconos de Lucide con respaldo por defecto.
 - [x] 2.4 Implementar la escritura atómica del archivo `src/data/tours.generated.json` y la salida informativa en consola con el conteo de tours por destino.
 - [x] 2.5 Actualizar el archivo local `public/templates/catalogo_actividades_template.csv` con el contenido CSV descargado de Google Sheets tras validar exitosamente los datos.
+- [x] 2.6 Actualizar el parser y esquema de validación en `scripts/sync-catalog.js` para procesar `priceCOP`, `priceForCouplesCOP`, `priceUSD` y `priceEUR` (con alias de retrocompatibilidad `price` y `price2`).
+- [x] 2.7 Regenerar la plantilla `public/templates/catalogo_actividades_template.csv` con los nuevos encabezados y el orden requerido.
 
 ## 3. Integración en el Frontend y Retrocompatibilidad
 
