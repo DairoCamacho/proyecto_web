@@ -8,13 +8,13 @@ const generatedTours = [
     "category": "cuatrimoto",
     "name": "Cuatrimoto Básico - Rio Maria Parda",
     "shortDescription": "Para aventureros con experiencia básica. Terrenos variados y emociones más intensas en rutas desafiantes.",
-    "priceCOP": "185.000",
+    "priceCOP": "395.000",
     "priceForCouplesCOP": "238.000",
     "priceUSD": 46,
     "priceForCouplesUSD": 75,
     "priceEUR": 52,
     "priceForCouplesEUR": 67,
-    "price": "185.000",
+    "price": "395.000",
     "price2": "238.000",
     "individual": "individual",
     "pareja": "pareja",
@@ -1798,100 +1798,83 @@ const generatedTours = [
     "category": "city-tour",
     "name": "Catamaran al tardecer en la bahia",
     "shortDescription": "Vive una tarde mágica a bordo de nuestro crucero y despide el día con la panorámica más espectacular de la ciudad.",
-    "priceCOP": "395.000",
-    "priceForCouplesCOP": "545.000",
-    "priceUSD": 24,
-    "priceForCouplesUSD": 171,
-    "priceEUR": 27,
-    "priceForCouplesEUR": 152,
-    "price": "395.000",
-    "price2": "545.000",
+    "priceCOP": "283.000",
+    "priceForCouplesCOP": "566.000",
+    "priceUSD": 90,
+    "priceForCouplesUSD": 180,
+    "priceEUR": 80,
+    "priceForCouplesEUR": 160,
+    "price": "283.000",
+    "price2": "566.000",
     "individual": "individual",
     "pareja": "doble",
     "capacidad": "Pendiente por definir",
     "duration": "2 horas",
     "difficulty": "Fácil",
-    "image": "../img/tours/cartagena_catamaran.jpg",
+    "image": "../img/tours/cartagena_catamaran_grupo_personas_en_atardecer.jpg",
     "features": [
       {
-        "text": "Túneles de manglar naturales",
-        "icon": "Trees"
+        "text": "fff",
+        "icon": "Zap"
       },
       {
-        "text": "Kayak y remos ergonómicos",
-        "icon": "Waves"
+        "text": "kkkk",
+        "icon": "Zap"
       },
       {
-        "text": "Avistamiento de aves tropicales",
-        "icon": "Eye"
-      },
-      {
-        "text": "Guía nativo de La Boquilla",
-        "icon": "UserCheck"
+        "text": "mmmm",
+        "icon": "Zap"
       }
     ],
-    "fullDescription": "Explora los impresionantes túneles de manglar de La Boquilla en Cartagena a bordo de un kayak. Una experiencia ecológica y refrescante para conectar con la naturaleza marina y descubrir la rica biodiversidad del Caribe colombiano.",
+    "fullDescription": "zzzzz",
     "included": [
       {
-        "text": "Kayak individual o doble",
-        "icon": "Waves"
+        "text": "Recorrido en crucero/catamarán por toda la bahía",
+        "icon": "CheckCircle"
       },
       {
-        "text": "Chaleco salvavidas certificado",
-        "icon": "ShieldCheck"
+        "text": "Cóctel de bienvenida o barra libre (según plan elegido)",
+        "icon": "CheckCircle"
       },
       {
-        "text": "Guía bilingüe de la comunidad",
-        "icon": "Users"
+        "text": ".DJ a bordo y excelente ambiente musical",
+        "icon": "CheckCircle"
       },
       {
-        "text": "Hidratación y snack de frutas",
-        "icon": "Sandwich"
+        "text": "Vista privilegiada del atardecer y de la ciudad iluminada",
+        "icon": "Eye"
       }
     ],
     "itinerary": [
       {
         "time": "1",
-        "activity": "Punto de encuentro y bienvenida",
-        "description": "Recepción en La Boquilla y entrega de chalecos y remos"
+        "activity": "Horario",
+        "description": "4:30 PM a 6:30 PM"
       },
       {
         "time": "2",
-        "activity": "Ingreso a los túneles de manglar",
-        "description": "Recorrido guiado en kayak con avistamiento de aves"
-      },
-      {
-        "time": "3",
-        "activity": "Parada ecológica y refrigerio",
-        "description": "Descanso en laguna abierta con snack tropical"
-      },
-      {
-        "time": "4",
-        "activity": "Retorno a la orilla",
-        "description": "Regreso tranquilo a la playa"
+        "activity": "2.  Punto de embarque",
+        "description": "Muelle de la Bodeguita / Marina local."
       }
     ],
     "requirements": [
       {
-        "text": "+6 años",
-        "icon": "Baby"
-      },
-      {
-        "text": "Ropa de secado rápido o traje de baño",
-        "icon": "Shirt"
-      },
-      {
-        "text": "Protector solar biodegradable",
+        "text": "rrrr",
         "icon": "AlertTriangle"
       },
       {
-        "text": "No requiere experiencia previa",
-        "icon": "Shield"
+        "text": "wwwww",
+        "icon": "AlertTriangle"
+      },
+      {
+        "text": "ttt",
+        "icon": "AlertTriangle"
       }
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
+      "../img/tours/cartagena_catamaran_grupo_personas_en_atardecer.jpg",
+      "../img/tours/cartagena_catamaran_mujer_con_vista_atardecer.jpg",
+      "../img/tours/cartagena_catamaran_botes_bahia_de_noche.jpg"
     ]
   }
 ];
