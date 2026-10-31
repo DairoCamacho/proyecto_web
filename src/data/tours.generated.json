@@ -5,13 +5,13 @@
     "category": "cuatrimoto",
     "name": "Cuatrimoto Básico - Rio Maria Parda",
     "shortDescription": "Para aventureros con experiencia básica. Terrenos variados y emociones más intensas en rutas desafiantes.",
-    "priceCOP": "395.000",
+    "priceCOP": "185.000",
     "priceForCouplesCOP": "238.000",
     "priceUSD": 46,
     "priceForCouplesUSD": 75,
     "priceEUR": 52,
     "priceForCouplesEUR": 67,
-    "price": "395.000",
+    "price": "185.000",
     "price2": "238.000",
     "individual": "individual",
     "pareja": "pareja",
@@ -1059,14 +1059,14 @@
     "category": "cuatrimoto",
     "name": "Cuatrimotos Dunas y Playas Galerazamba",
     "shortDescription": "Acelera a toda velocidad por dunas de arena blanca, senderos costeros y playas del Caribe.",
-    "priceCOP": "190.000",
-    "priceForCouplesCOP": "245.000",
+    "priceCOP": "395.000",
+    "priceForCouplesCOP": "545.000",
     "priceUSD": 48,
     "priceForCouplesUSD": 77,
     "priceEUR": 53,
     "priceForCouplesEUR": 69,
-    "price": "190.000",
-    "price2": "245.000",
+    "price": "395.000",
+    "price2": "545.000",
     "individual": "individual",
     "pareja": "pareja",
     "capacidad": "Máx. 10 personas",
@@ -1805,7 +1805,7 @@
     "price2": "566.000",
     "individual": "individual",
     "pareja": "doble",
-    "capacidad": "Pendiente por definir",
+    "capacidad": "Máx. 20 personas",
     "duration": "2 horas",
     "difficulty": "Fácil",
     "image": "../img/tours/cartagena_catamaran_grupo_personas_en_atardecer.jpg",
@@ -1872,6 +1872,543 @@
       "../img/tours/cartagena_catamaran_grupo_personas_en_atardecer.jpg",
       "../img/tours/cartagena_catamaran_mujer_con_vista_atardecer.jpg",
       "../img/tours/cartagena_catamaran_botes_bahia_de_noche.jpg"
+    ]
+  },
+  {
+    "id": 22,
+    "destinationId": "cartagena",
+    "category": "cuatrimoto",
+    "name": "Cuatrimoto por la playa",
+    "shortDescription": "Acelera a toda velocidad por dunas de arena, senderos costeros y playas de Cartagena",
+    "priceCOP": "673.000",
+    "priceForCouplesCOP": "1.346.000",
+    "priceUSD": 212,
+    "priceForCouplesUSD": 424,
+    "priceEUR": 190,
+    "priceForCouplesEUR": 380,
+    "price": "673.000",
+    "price2": "1.346.000",
+    "individual": "individual",
+    "pareja": "pareja",
+    "capacidad": "Máx. 12 personas",
+    "duration": "2.5 horas",
+    "difficulty": "Intermedio",
+    "image": "../img/cuatrimotos/cuatrimotos_cartagena_1.jpg",
+    "features": [
+      {
+        "text": "fff",
+        "icon": "Zap"
+      },
+      {
+        "text": "kkkk",
+        "icon": "Zap"
+      },
+      {
+        "text": "mmmm",
+        "icon": "Zap"
+      }
+    ],
+    "fullDescription": "Horarios de recorrido 10:00 13:00 15:45",
+    "included": [
+      {
+        "text": "Recorrido 2,5h",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Almuerzo y bebida",
+        "icon": "Sandwich"
+      },
+      {
+        "text": "Transporte de ida y regreso",
+        "icon": "Truck"
+      }
+    ],
+    "itinerary": [
+      {
+        "time": "1",
+        "activity": "Bienvenida y preparación",
+        "description": "Registro y firma de documentos, inducción de seguridad"
+      },
+      {
+        "time": "2",
+        "activity": "Off-road",
+        "description": "Al primer Charco Las Arenosas"
+      },
+      {
+        "time": "3",
+        "activity": "Primer Chapuzón",
+        "description": "Descripción del lugar, fotos, y baño en el charco Las Arenosas"
+      },
+      {
+        "time": "4",
+        "activity": "Off road a María Parda",
+        "description": "Continuamos nuestra aventura hacia el icónico Charco María Parda"
+      },
+      {
+        "time": "5",
+        "activity": "Leyenda María Parda",
+        "description": "Breve historia y baño en el río María Parda"
+      },
+      {
+        "time": "6",
+        "activity": "Retorno",
+        "description": "Regreso al punto de inicio"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "+8 años",
+        "icon": "CreditCard"
+      },
+      {
+        "text": "Menores con tutores legales",
+        "icon": "Baby"
+      },
+      {
+        "text": "Ropa cómoda y zapatos cerrados",
+        "icon": "Shirt"
+      },
+      {
+        "text": "No estar bajo efectos de alcohol o drogas",
+        "icon": "WineOff"
+      }
+    ],
+    "gallery": [
+      "../img/cuatrimotos/cuatrimotos_cartagena_1.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_2.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_3.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_4.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_5.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_6.jpg",
+      "../img/cuatrimotos/cuatrimotos_cartagena_7.jpg"
+    ]
+  },
+  {
+    "id": 23,
+    "destinationId": "cartagena",
+    "category": "city-tour",
+    "name": "Wellness Sunrise",
+    "shortDescription": "Un amanecer para conectar contigo",
+    "priceCOP": "354.000",
+    "priceForCouplesCOP": "708.000",
+    "priceUSD": 112,
+    "priceForCouplesUSD": 224,
+    "priceEUR": 100,
+    "priceForCouplesEUR": 200,
+    "price": "354.000",
+    "price2": "708.000",
+    "individual": "individual",
+    "pareja": "doble",
+    "capacidad": "Máx. 20 personas",
+    "duration": "2.5 horas",
+    "difficulty": "Fácil",
+    "image": "../img/tours/cartagena_wellness_sunrise_1.jpg",
+    "features": [
+      {
+        "text": "fff",
+        "icon": "Zap"
+      },
+      {
+        "text": "kkkk",
+        "icon": "Zap"
+      },
+      {
+        "text": "mmmm",
+        "icon": "Zap"
+      }
+    ],
+    "fullDescription": "Una experiencia diseñada para equilibrar cuerpo, mente y espíritu en un entorno único frente al mar. Disfruta de la brisa marina, renueva tu energía y consiente a tu cuerpo. El escape perfecto para recargar tu mente y cuerpo.",
+    "included": [
+      {
+        "text": "Bebida de bienvenida",
+        "icon": "Utensils"
+      },
+      {
+        "text": "Desayuno saludable",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Clase de yoga con profesora especializada",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Experiencia de aroma terapia",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Sesión de apunte healing",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Floating meditation en piscina (Met flotante)",
+        "icon": "WavesLadder"
+      }
+    ],
+    "itinerary": [
+      {
+        "time": "1",
+        "activity": "Bienvenida y preparación",
+        "description": "Registro y firma de documentos, inducción de seguridad"
+      },
+      {
+        "time": "2",
+        "activity": "Off-road",
+        "description": "Al primer Charco Las Arenosas"
+      },
+      {
+        "time": "3",
+        "activity": "Primer Chapuzón",
+        "description": "Descripción del lugar, fotos, y baño en el charco Las Arenosas"
+      },
+      {
+        "time": "4",
+        "activity": "Off road a María Parda",
+        "description": "Continuamos nuestra aventura hacia el icónico Charco María Parda"
+      },
+      {
+        "time": "5",
+        "activity": "Leyenda María Parda",
+        "description": "Breve historia y baño en el río María Parda"
+      },
+      {
+        "time": "6",
+        "activity": "Retorno",
+        "description": "Regreso al punto de inicio"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "+8 años",
+        "icon": "CreditCard"
+      },
+      {
+        "text": "Menores con tutores legales",
+        "icon": "Baby"
+      },
+      {
+        "text": "Ropa cómoda y zapatos cerrados",
+        "icon": "Shirt"
+      },
+      {
+        "text": "No estar bajo efectos de alcohol o drogas",
+        "icon": "WineOff"
+      }
+    ],
+    "gallery": [
+      "../img/tours/cartagena_wellness_sunrise_1.jpg",
+      "../img/tours/cartagena_wellness_sunrise_2.jpg",
+      "../img/tours/cartagena_wellness_sunrise_3.jpg",
+      "../img/tours/cartagena_wellness_sunrise_4.jpg",
+      "../img/tours/cartagena_wellness_sunrise_5.jpg",
+      "../img/tours/cartagena_wellness_sunrise_6.mp4"
+    ]
+  },
+  {
+    "id": 24,
+    "destinationId": "cartagena",
+    "category": "city-tour",
+    "name": "Atardecer + Plancton",
+    "shortDescription": "Tour Plancton Luminoso",
+    "priceCOP": "283.000",
+    "priceForCouplesCOP": "566.000",
+    "priceUSD": 90,
+    "priceForCouplesUSD": 180,
+    "priceEUR": 80,
+    "priceForCouplesEUR": 160,
+    "price": "283.000",
+    "price2": "566.000",
+    "individual": "individual",
+    "pareja": "doble",
+    "capacidad": "Máx. 20 personas",
+    "duration": "2.5 horas",
+    "difficulty": "Fácil",
+    "image": "../img/tours/cartagena_plancton_1.jpg",
+    "features": [
+      {
+        "text": "fff",
+        "icon": "Zap"
+      },
+      {
+        "text": "kkkk",
+        "icon": "Zap"
+      },
+      {
+        "text": "mmmm",
+        "icon": "Zap"
+      }
+    ],
+    "fullDescription": "Nada bajo las estrellasVive una de las experiencias más mágicas del planeta. Súbete a la lancha al caer la tarde, contempla un hermoso atardecer caribeño y sumérgete en aguas oscuras para ver cómo el mar brilla con cada uno de tus movimientos.",
+    "included": [
+      {
+        "text": "Transporte marítimo (ida y vuelta)",
+        "icon": "Truck"
+      },
+      {
+        "text": "Guía profesional y bilingüe",
+        "icon": "UserCheck"
+      },
+      {
+        "text": "Explicación del fenómeno natural",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Baño nocturno en el plancton bioluminiscente",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "Chaleco salvavidas y equipo de seguridad",
+        "icon": "CheckCircle"
+      },
+      {
+        "text": "¡Un espectáculo natural que recordarás para siempre!",
+        "icon": "CheckCircle"
+      }
+    ],
+    "itinerary": [],
+    "requirements": [],
+    "gallery": [
+      "../img/tours/cartagena_plancton_1.jpg",
+      "../img/tours/cartagena_plancton_2.jpg"
+    ]
+  },
+  {
+    "id": 25,
+    "destinationId": "cartagena",
+    "category": "city-tour",
+    "name": "Ciudad Amurallada",
+    "shortDescription": "zzzzz",
+    "priceCOP": "354.000",
+    "priceForCouplesCOP": "708.000",
+    "priceUSD": 112,
+    "priceForCouplesUSD": 224,
+    "priceEUR": 100,
+    "priceForCouplesEUR": 200,
+    "price": "354.000",
+    "price2": "708.000",
+    "individual": "individual",
+    "pareja": "doble",
+    "capacidad": "Máx. 20 personas",
+    "duration": "2.5 horas",
+    "difficulty": "Fácil",
+    "image": "../img/tours/cartagena_ciudad-amurallada_1.jpeg",
+    "features": [
+      {
+        "text": "fff",
+        "icon": "Zap"
+      },
+      {
+        "text": "kkkk",
+        "icon": "Zap"
+      },
+      {
+        "text": "mmmm",
+        "icon": "Zap"
+      }
+    ],
+    "fullDescription": "Una experiencia diseñada para equilibrar cuerpo, mente y espíritu en un entorno único frente al mar. Disfruta de la brisa marina, renueva tu energía y consiente a tu cuerpo. El escape perfecto para recargar tu mente y cuerpo.",
+    "included": [
+      {
+        "text": "Fiambre tradicional",
+        "icon": "Sandwich"
+      },
+      {
+        "text": "Cuatrimoto 200cc",
+        "icon": "Bike"
+      },
+      {
+        "text": "Equipo de protección",
+        "icon": "ShieldCheck"
+      },
+      {
+        "text": "Guía especialista en terrenos técnicos",
+        "icon": "UserCheck"
+      },
+      {
+        "text": "Briefing inicial",
+        "icon": "ClipboardList"
+      },
+      {
+        "text": "Paradas escénicas y fotos",
+        "icon": "Camera"
+      }
+    ],
+    "itinerary": [
+      {
+        "time": "1",
+        "activity": "Bienvenida y preparación",
+        "description": "Registro y firma de documentos, inducción de seguridad"
+      },
+      {
+        "time": "2",
+        "activity": "Off-road",
+        "description": "Al primer Charco Las Arenosas"
+      },
+      {
+        "time": "3",
+        "activity": "Primer Chapuzón",
+        "description": "Descripción del lugar, fotos, y baño en el charco Las Arenosas"
+      },
+      {
+        "time": "4",
+        "activity": "Off road a María Parda",
+        "description": "Continuamos nuestra aventura hacia el icónico Charco María Parda"
+      },
+      {
+        "time": "5",
+        "activity": "Leyenda María Parda",
+        "description": "Breve historia y baño en el río María Parda"
+      },
+      {
+        "time": "6",
+        "activity": "Retorno",
+        "description": "Regreso al punto de inicio"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "+8 años",
+        "icon": "CreditCard"
+      },
+      {
+        "text": "Menores con tutores legales",
+        "icon": "Baby"
+      },
+      {
+        "text": "Ropa cómoda y zapatos cerrados",
+        "icon": "Shirt"
+      },
+      {
+        "text": "No estar bajo efectos de alcohol o drogas",
+        "icon": "WineOff"
+      }
+    ],
+    "gallery": [
+      "../img/tours/cartagena_wellness_sunrise_1.jpg",
+      "../img/tours/cartagena_wellness_sunrise_2.jpg",
+      "../img/tours/cartagena_wellness_sunrise_3.jpg",
+      "../img/tours/cartagena_wellness_sunrise_4.jpg",
+      "../img/tours/cartagena_wellness_sunrise_5.jpg",
+      "../img/tours/cartagena_wellness_sunrise_6.mp4"
+    ]
+  },
+  {
+    "id": 26,
+    "destinationId": "cartagena",
+    "category": "city-tour",
+    "name": "Islas del Rosario",
+    "shortDescription": "gggggg",
+    "priceCOP": "354.000",
+    "priceForCouplesCOP": "708.000",
+    "priceUSD": 112,
+    "priceForCouplesUSD": 224,
+    "priceEUR": 100,
+    "priceForCouplesEUR": 200,
+    "price": "354.000",
+    "price2": "708.000",
+    "individual": "individual",
+    "pareja": "doble",
+    "capacidad": "Máx. 20 personas",
+    "duration": "2.5 horas",
+    "difficulty": "Fácil",
+    "image": "../img/tours/cartagena_islas_del_rosario_1.jpeg",
+    "features": [
+      {
+        "text": "fff",
+        "icon": "Zap"
+      },
+      {
+        "text": "kkkk",
+        "icon": "Zap"
+      },
+      {
+        "text": "mmmm",
+        "icon": "Zap"
+      }
+    ],
+    "fullDescription": "Una experiencia diseñada para equilibrar cuerpo, mente y espíritu en un entorno único frente al mar. Disfruta de la brisa marina, renueva tu energía y consiente a tu cuerpo. El escape perfecto para recargar tu mente y cuerpo.",
+    "included": [
+      {
+        "text": "Fiambre tradicional",
+        "icon": "Sandwich"
+      },
+      {
+        "text": "Cuatrimoto 200cc",
+        "icon": "Bike"
+      },
+      {
+        "text": "Equipo de protección",
+        "icon": "ShieldCheck"
+      },
+      {
+        "text": "Guía especialista en terrenos técnicos",
+        "icon": "UserCheck"
+      },
+      {
+        "text": "Briefing inicial",
+        "icon": "ClipboardList"
+      },
+      {
+        "text": "Paradas escénicas y fotos",
+        "icon": "Camera"
+      }
+    ],
+    "itinerary": [
+      {
+        "time": "1",
+        "activity": "Bienvenida y preparación",
+        "description": "Registro y firma de documentos, inducción de seguridad"
+      },
+      {
+        "time": "2",
+        "activity": "Off-road",
+        "description": "Al primer Charco Las Arenosas"
+      },
+      {
+        "time": "3",
+        "activity": "Primer Chapuzón",
+        "description": "Descripción del lugar, fotos, y baño en el charco Las Arenosas"
+      },
+      {
+        "time": "4",
+        "activity": "Off road a María Parda",
+        "description": "Continuamos nuestra aventura hacia el icónico Charco María Parda"
+      },
+      {
+        "time": "5",
+        "activity": "Leyenda María Parda",
+        "description": "Breve historia y baño en el río María Parda"
+      },
+      {
+        "time": "6",
+        "activity": "Retorno",
+        "description": "Regreso al punto de inicio"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "+8 años",
+        "icon": "CreditCard"
+      },
+      {
+        "text": "Menores con tutores legales",
+        "icon": "Baby"
+      },
+      {
+        "text": "Ropa cómoda y zapatos cerrados",
+        "icon": "Shirt"
+      },
+      {
+        "text": "No estar bajo efectos de alcohol o drogas",
+        "icon": "WineOff"
+      }
+    ],
+    "gallery": [
+      "../img/tours/cartagena_wellness_sunrise_1.jpg",
+      "../img/tours/cartagena_wellness_sunrise_2.jpg",
+      "../img/tours/cartagena_wellness_sunrise_3.jpg",
+      "../img/tours/cartagena_wellness_sunrise_4.jpg",
+      "../img/tours/cartagena_wellness_sunrise_5.jpg",
+      "../img/tours/cartagena_wellness_sunrise_6.mp4"
     ]
   }
 ]
