@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Clock, Users, Zap, MessageCircle, Eye, Flame } from "lucide-react";
+import { Clock, Users, Zap, MessageCircle, Eye, Flame, CheckCircle2 } from "lucide-react";
 import { specialServices, whatsappNumber } from "../data/mock";
 import { useCurrency } from "../context/CurrencyContext";
 import ServiceReservationModal from "./ServiceReservationModal";
@@ -32,6 +32,16 @@ const ServiceSection = () => {
       case "Extremo": return "bg-[#E10000] hover:bg-[#A40000]";
       default: return "bg-gray-600 hover:bg-gray-700";
     }
+  };
+
+  const getGridContainerClass = () => {
+    if (specialServices.length === 1) {
+      return "grid grid-cols-1 max-w-3xl lg:max-w-4xl mx-auto gap-8";
+    }
+    if (specialServices.length === 2) {
+      return "grid grid-cols-1 md:grid-cols-2 max-w-5xl lg:max-w-6xl mx-auto gap-6 lg:gap-8";
+    }
+    return "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-7xl mx-auto gap-6 lg:gap-8";
   };
 
   // Variantes de animación
@@ -103,14 +113,17 @@ const ServiceSection = () => {
           }
 
           .service-card {
-            background: transparent;
-            border: 2px solid #4D4D4D;
+            background: rgba(7, 25, 37, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 84, 4, 0.35);
+            border-radius: 1.25rem;
             transition: all 0.3s ease;
           }
 
           .service-card:hover {
-            border-color: #FFFF;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            border-color: #FF5404;
+            box-shadow: 0 12px 35px rgba(255, 84, 4, 0.25);
             transform: translateY(-4px);
           }
 
@@ -159,9 +172,8 @@ const ServiceSection = () => {
             </motion.p>
           </motion.div>
 
-          {/* Cards con scroll reveal */}
-          {/* Cards con scroll reveal */}
-          <div className="grid grid-cols-1 gap-6 md:gap-8 max-w-2xl mx-auto">
+          {/* Cards Grid de Combos */}
+          <div className={getGridContainerClass()}>
             {specialServices.map((service, index) => (
               <motion.div
                 key={service.id}
@@ -178,11 +190,12 @@ const ServiceSection = () => {
                   scale: 1.02,
                   transition: { duration: 0.3 }
                 }}
+                className="h-full"
               >
-                <Card className="group service-card overflow-hidden h-full">
+                <Card className="group service-card overflow-hidden h-full flex flex-col justify-between">
                   <CardHeader className="p-0 relative">
                     <motion.div 
-                      className="h-56 md:h-64 overflow-hidden relative"
+                      className={`${specialServices.length === 1 ? 'h-64 sm:h-72 md:h-80 lg:h-96' : 'h-56 sm:h-64 md:h-72'} overflow-hidden relative`}
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.4 }}
                     >
@@ -191,7 +204,7 @@ const ServiceSection = () => {
                         alt={service.name}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
                       <Badge
                         className={`absolute top-3 right-3 md:top-3 md:right-3 ${getDifficultyColor(
                           service.difficulty
@@ -210,52 +223,55 @@ const ServiceSection = () => {
                     </motion.div>
                   </CardHeader>
 
-                  <CardContent className="p-5 md:p-6">
-                    <motion.p
-                      className="text-sm md:text-base text-gray-300 mb-4 md:mb-5 font-medium leading-relaxed"
-                      style={{ fontFamily: "Barlow, sans-serif" }}
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: false, margin: "100px 0px" }}
-                      transition={{ delay: 0.1, duration: 0.4 }}
-                    >
-                      {service.shortDescription}
-                    </motion.p>
-                    
-                    <ul className="space-y-2 mb-5 md:mb-6">
-                      {service.features.map((feature, i) => (
-                        <motion.li
-                          key={i}
-                          custom={i}
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{ 
-                            once: false,
-                            margin: "150px 0px"
-                          }}
-                          variants={featureVariants}
-                          className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200 bg-[#071925]/20 border-l-4 border-[#FF5404] p-2.5 rounded-r hover:translate-x-1 transition-all"
-                        >
-                          <span className="font-medium" style={{ fontFamily: "Barlow, sans-serif" }}>
-                            {typeof feature === 'string' ? feature : feature.text}
-                          </span>
-                        </motion.li>
-                      ))}
-                    </ul>
+                  <CardContent className="p-5 md:p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <motion.p
+                        className="text-sm md:text-base text-gray-300 mb-4 md:mb-5 font-medium leading-relaxed"
+                        style={{ fontFamily: "Barlow, sans-serif" }}
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        viewport={{ once: false, margin: "100px 0px" }}
+                        transition={{ delay: 0.1, duration: 0.4 }}
+                      >
+                        {service.shortDescription}
+                      </motion.p>
+                      
+                      <ul className={`mb-5 md:mb-6 ${specialServices.length === 1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}`}>
+                        {service.features.map((feature, i) => (
+                          <motion.li
+                            key={i}
+                            custom={i}
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ 
+                              once: false,
+                              margin: "150px 0px"
+                            }}
+                            variants={featureVariants}
+                            className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200 bg-[#071925]/50 border-l-4 border-[#FF5404] p-2.5 rounded-r hover:translate-x-1 transition-all"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#FF5404] shrink-0" />
+                            <span className="font-medium" style={{ fontFamily: "Barlow, sans-serif" }}>
+                              {typeof feature === 'string' ? feature : feature.text}
+                            </span>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </div>
 
                     <motion.div 
-                      className="grid grid-cols-2 gap-3 md:gap-4"
+                      className="grid grid-cols-2 gap-3 md:gap-4 mt-auto pt-2"
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: false, margin: "100px 0px" }}
                       transition={{ delay: 0.2, duration: 0.4 }}
                     >
                       <motion.div 
-                        className="p-3 md:p-4 text-center bg-[#071925]/30 border-2 border-[#071925]/60 rounded-xl"
+                        className="p-3 md:p-4 text-center bg-[#071925]/70 border border-[#FF5404]/30 rounded-xl"
                         transition={{ duration: 0.2 }}
                       >
                         <div className="text-xs text-gray-300 font-bold uppercase mb-1">
-                          {service.individual}
+                          {service.individual || "Individual"}
                         </div>
                         <div
                           className="text-2xl md:text-3xl text-white font-black"
@@ -265,11 +281,11 @@ const ServiceSection = () => {
                         </div>
                       </motion.div>
                       <motion.div 
-                        className="p-3 md:p-4 text-center bg-[#071925]/30 border-2 border-[#071925]/60 rounded-xl"
+                        className="p-3 md:p-4 text-center bg-[#071925]/70 border border-[#FF5404]/30 rounded-xl"
                         transition={{ duration: 0.2 }}
                       >
                         <div className="text-xs text-gray-300 font-bold uppercase mb-1">
-                          {service.pareja}
+                          {service.pareja || "En Pareja / Doble"}
                         </div>
                         <div
                           className="text-xl md:text-2xl text-[#FF5404] font-black"
@@ -310,73 +326,73 @@ const ServiceSection = () => {
                 </Card>
               </motion.div>
             ))}
-            
-            {/* Card de Combo Especial con animación */}
-            <motion.div
-              custom={specialServices.length}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ 
-                once: false,
-                amount: 0.3,
-                margin: "200px 0px"
-              }}
-              variants={cardVariants}
-              className="md:col-span-2"
-            >
-              <Card className="group service-card overflow-hidden">
-                <CardContent className="p-6 md:p-8 text-center">
-                  <div className="max-w-3xl mx-auto">
-                    <motion.div
-                      animate={{ y: [0, -10, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      <Zap className="w-12 h-12 md:w-16 md:h-16 text-[#daa30fff] mx-auto mb-4 md:mb-5" />
-                    </motion.div>
-                    
-                    <motion.h3
-                      className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-3 md:mb-4"
-                      style={{ fontFamily: "Black Ops One, sans-serif" }}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: false }}
-                      transition={{ delay: 0.2, duration: 0.5 }}
-                    >
-                      ¿QUIERES ARMAR TU COMBO ESPECIAL?
-                    </motion.h3>
-                    
-                    <motion.p
-                      className="text-base md:text-lg text-gray-300 mb-5 md:mb-6 font-semibold"
-                      style={{ fontFamily: "Barlow, sans-serif" }}
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: false }}
-                      transition={{ delay: 0.3, duration: 0.5 }}
-                    >
-                      Personaliza tu experiencia y combina las actividades que más te gusten. ¡Escríbenos y creamos el plan perfecto para ti!
-                    </motion.p>
-                    
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button
-                        onClick={() => {
-                          const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
-                          window.open(`https://wa.me/${cleanNumber}?text=¡Hola!👋%20%20Quiero%20armar%20mi%20combo%20especial%20de%20aventura%20extrema.%20¿Me%20pueden%20ayudar?`, '_blank');
-                        }}
-                        className="bg-[#25D366] hover:bg-[#1fb855] text-white font-black py-4 md:py-5 px-6 md:px-10 text-base md:text-lg transition-all duration-300 flex items-center justify-center gap-2 md:gap-3 border-2 border-white/30 mx-auto"
-                        style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
-                      >
-                        <MessageCircle className="h-5 w-5 md:h-6 md:w-6" /> 
-                        ESCRÍBENOS POR WHATSAPP
-                      </Button>
-                    </motion.div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
+
+          {/* Card de Combo Especial Personalizado */}
+          <motion.div
+            custom={specialServices.length}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ 
+              once: false,
+              amount: 0.3,
+              margin: "100px 0px"
+            }}
+            variants={cardVariants}
+            className="mt-12 md:mt-16 max-w-4xl lg:max-w-5xl mx-auto"
+          >
+            <Card className="group service-card overflow-hidden">
+              <CardContent className="p-6 md:p-8 text-center">
+                <div className="max-w-3xl mx-auto">
+                  <motion.div
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <Zap className="w-12 h-12 md:w-16 md:h-16 text-[#daa30fff] mx-auto mb-4 md:mb-5" />
+                  </motion.div>
+                  
+                  <motion.h3
+                    className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-3 md:mb-4"
+                    style={{ fontFamily: "Black Ops One, sans-serif" }}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: false }}
+                    transition={{ delay: 0.2, duration: 0.5 }}
+                  >
+                    ¿QUIERES ARMAR TU COMBO ESPECIAL?
+                  </motion.h3>
+                  
+                  <motion.p
+                    className="text-base md:text-lg text-gray-300 mb-5 md:mb-6 font-semibold"
+                    style={{ fontFamily: "Barlow, sans-serif" }}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: false }}
+                    transition={{ delay: 0.3, duration: 0.5 }}
+                  >
+                    Personaliza tu experiencia y combina las actividades que más te gusten. ¡Escríbenos y creamos el plan perfecto para ti!
+                  </motion.p>
+                  
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Button
+                      onClick={() => {
+                        const cleanNumber = String(whatsappNumber).replace(/\D/g, "");
+                        window.open(`https://wa.me/${cleanNumber}?text=¡Hola!👋%20%20Quiero%20armar%20mi%20combo%20especial%20de%20aventura%20extrema.%20¿Me%20pueden%20ayudar?`, '_blank');
+                      }}
+                      className="bg-[#25D366] hover:bg-[#1fb855] text-white font-black py-4 md:py-5 px-6 md:px-10 text-base md:text-lg transition-all duration-300 flex items-center justify-center gap-2 md:gap-3 border-2 border-white/30 mx-auto"
+                      style={{ fontFamily: "Teko, sans-serif", letterSpacing: '0.1em' }}
+                    >
+                      <MessageCircle className="h-5 w-5 md:h-6 md:w-6" /> 
+                      ESCRÍBENOS POR WHATSAPP
+                    </Button>
+                  </motion.div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </section>
 
