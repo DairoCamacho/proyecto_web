@@ -22,5 +22,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# openspec
+# IA y Editores
 .openspec/cache/
+.antigravity/
+.gemini/
+temporal - no agregar al repositorio/

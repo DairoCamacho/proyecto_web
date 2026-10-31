@@ -58,7 +58,8 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build",
-    "test": "craco test"
+    "test": "craco test",
+    "sync:catalog": "node scripts/sync-catalog.js"
   },
   "browserslist": {
     "production": [
