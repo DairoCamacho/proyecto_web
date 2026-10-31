@@ -79,18 +79,13 @@ if (!fs.existsSync(templateDir)) {
 }
 
 const outputPath = path.join(templateDir, 'catalogo_actividades_template.csv');
-const updatedCopyPath = path.join(templateDir, 'catalogo_actividades_template_updated.csv');
-
-// Guardar siempre una copia limpia actualizada
-fs.writeFileSync(updatedCopyPath, csvContent, 'utf-8');
 
 try {
   fs.writeFileSync(outputPath, csvContent, 'utf-8');
   console.log(`Plantilla CSV generada exitosamente en: ${outputPath} (${tours.length} actividades exportadas)`);
 } catch (e) {
   if (e.code === 'EBUSY' || e.code === 'EPERM') {
-    console.warn(`\n⚠ [Aviso] El archivo '${path.basename(outputPath)}' está abierto en otra aplicación (ej. Excel / ONLYOFFICE).`);
-    console.warn(`  Se guardó la versión con el nuevo orden en '${path.basename(updatedCopyPath)}'. Cierra el editor para actualizar el archivo principal.`);
+    console.warn(`\n⚠ [Aviso] El archivo '${path.basename(outputPath)}' está abierto en otra aplicación (ej. Excel / ONLYOFFICE). Cierra el editor para permitir su actualización.`);
   } else {
     throw e;
   }
