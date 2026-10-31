@@ -276,7 +276,10 @@ async function getCsvContent() {
   if (localCsvArg) {
     const customPath = localCsvArg.split('=')[1];
     console.log(`[Sync] Leyendo CSV local especificado: ${customPath}`);
-    return fs.readFileSync(path.resolve(customPath), 'utf-8');
+    return {
+      content: fs.readFileSync(path.resolve(customPath), 'utf-8'),
+      source: 'local-arg'
+    };
   }
 
   const sheetId = sheetIdArg
@@ -289,7 +292,10 @@ async function getCsvContent() {
     try {
       const csv = await fetchWithRedirects(sheetUrl);
       console.log(`[Sync] Datos descargados exitosamente desde Google Sheets.`);
-      return csv;
+      return {
+        content: csv,
+        source: 'google'
+      };
     } catch (err) {
       console.warn(`[Sync][AVISO] No se pudo descargar desde Google Sheets: ${err.message}`);
       console.warn(`[Sync][AVISO] Utilizando plantilla local de respaldo para proteger la compilación...`);
@@ -299,7 +305,10 @@ async function getCsvContent() {
   const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
   if (fs.existsSync(templatePath)) {
     console.log(`[Sync] Leyendo plantilla local: ${templatePath}`);
-    return fs.readFileSync(templatePath, 'utf-8');
+    return {
+      content: fs.readFileSync(templatePath, 'utf-8'),
+      source: 'template'
+    };
   }
 
   throw new Error(`No se encontró fuente de datos ni plantilla en: ${templatePath}`);
@@ -310,7 +319,7 @@ async function main() {
   console.log('   SINCRONIZADOR DE CATÁLOGO (GOOGLE SHEETS / CSV)  ');
   console.log('====================================================');
 
-  const csvContent = await getCsvContent();
+  const { content: csvContent, source } = await getCsvContent();
   const rawRows = parseCsv(csvContent);
   console.log(`[Sync] ${rawRows.length} filas leídas del documento.`);
 
@@ -393,6 +402,15 @@ async function main() {
   console.log(`\n✔ Catálogo sincronizado exitosamente en:`);
   console.log(`  - ${jsonOutputPath}`);
   console.log(`  - ${jsOutputPath}`);
+
+  // Si los datos se descargaron exitosamente de Google Sheets, actualizar la plantilla local de respaldo
+  if (source === 'google') {
+    const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
+    const tempTemplatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv.tmp');
+    fs.writeFileSync(tempTemplatePath, csvContent, 'utf-8');
+    fs.renameSync(tempTemplatePath, templatePath);
+    console.log(`  - ${templatePath} (plantilla de respaldo sincronizada con Google Sheets)`);
+  }
   console.log('----------------------------------------------------');
   console.log('Resumen de actividades procesadas:');
   Object.entries(summary).forEach(([dest, count]) => {

@@ -51,3 +51,8 @@ El script DEBE (SHALL) generar un archivo de datos estáticos estructurado (`.js
 - **GIVEN** que todas las filas fueron validadas y transformadas exitosamente
 - **WHEN** finaliza el ciclo de sincronización
 - **THEN** el script escribe el archivo de actividades estático en `src/data/` de forma atómica y reporta en consola el total de tours actualizados por destino.
+
+#### Scenario: Actualización de la plantilla local de respaldo (catalogo_actividades_template.csv)
+- **GIVEN** que el script ha descargado y validado exitosamente el contenido más reciente desde Google Sheets
+- **WHEN** se generan los archivos estáticos de catálogo
+- **THEN** el script DEBE (SHALL) además sobrescribir el archivo local `public/templates/catalogo_actividades_template.csv` con el CSV descargado, asegurando que el respaldo local refleje la última versión de la nube.

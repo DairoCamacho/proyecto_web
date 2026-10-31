@@ -44,7 +44,7 @@ El catálogo de actividades y tours turísticos vive actualmente en `src/data/mo
   import generatedTours from './tours.generated.json';
   export const tours = generatedTours;
   ```
-- **Razón:** Mantiene 100% de compatibilidad con todos los componentes que importan `{ tours } from '@/data/mock'` sin necesidad de refactorizar múltiples archivos JSX.
+- **Razón:** Mantiene 100% de compatibilidad con todos los componentes que importan `{ tours } from '@/data/mock'` sin necesidad de refactorizar múltiples archivos JSX. Además, tras validar y descargar exitosamente el CSV desde Google Sheets, el script sobrescribe `public/templates/catalogo_actividades_template.csv` para garantizar que la copia local de respaldo siempre permanezca sincronizada con la nube para su uso offline.
 
 ### 5. Configuración y Parámetros
 - **Decisión:** El ID de la hoja se definirá en una variable en `.env` (`REACT_APP_GOOGLE_SHEET_ID` o `CATALOG_SHEET_ID`) con un valor predeterminado de respaldo en el script o un archivo de configuración `scripts/config.js`.
