@@ -249,16 +249,6 @@ const HeroSection = () => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 md:px-6 py-8 text-center text-white">
         <div className="animate-slide-in">
-          {/* Badge de Aventura */}
-          <div className="mb-6 md:mb-8 inline-block">
-            <div className="glass-overlay px-4 py-2 md:px-6 md:py-3 rounded-full border-2 border-[#071925]/100">
-              <span className="text-[#FFF] font-black text-xs md:text-sm tracking-wider flex items-center justify-center" style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.15em' }}>
-                <span className="hidden sm:inline">4 AVENTURAS INTERNATIONAL</span>
-                <span className="sm:hidden">4 AVENTURAS INTERNATIONAL</span>
-              </span>
-            </div>
-          </div>
-
           {/* Title */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black mb-4 md:mb-6 leading-tight" style={{ fontFamily: 'Black Ops One, sans-serif' }}>
             <span className="block text-white drop-shadow-2xl" style={{ textShadow: '4px 4px 8px rgba(0,0,0,0.9)' }}>
