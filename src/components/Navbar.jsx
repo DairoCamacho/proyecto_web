@@ -2,9 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-import { businessInfo, whatsappNumber } from "../data/mock";
+import { businessInfo } from "../data/mock";
 import { useCurrency } from "../context/CurrencyContext";
-import PromoPopup from "./PromoPopup"; // ← Solo una importación
 
 const fondoimagen = 'https://res.cloudinary.com/dbfu8oxjn/image/upload/v1759980119/tire-tracks-motorcycle-car-wheel-260nw-2522366741_x9bgss.webp';
 
@@ -13,7 +12,6 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { currency, setCurrency, toggleCurrency } = useCurrency();
-  const [showPromo, setShowPromo] = useState(true); // ← Solo un estado
 
   useEffect(() => {
     const handleScroll = () => {
@@ -360,26 +358,6 @@ const Navbar = () => {
           )}
         </div>
       </nav>
-      
-      {showPromo && (
-  <PromoPopup
-    durationMinutes={10} 
-    discount="10%"
-    mainTitle="¡Descuento Especial!"
-    subtitle="Tours en Cuatrimotos"
-    limitedText="¡Solo por los próximos 10 minutos!"
-    backgroundImage="https://ik.imagekit.io/yd0kfa9qd/WhatsApp%20Image%202025-03-29%20at%209.59.31%20AM.jpeg"
-    overlayOpacity={0.8}
-    whatsappNumber={whatsappNumber}
-    whatsappMessage="¡Hola! 🏁 Quiero la oferta del {discount} en tours"
-    buttonText="¡Reservar Ahora!"
-    persistCountdown={true} 
-    onClose={() => setShowPromo(false)}
-    autoMinimize={true}
-    minimizeDelay={8000}
-  />
-)}
-
     </>
   );
 };
