@@ -193,7 +193,7 @@ const Navbar = () => {
               <div className="w-10 h-10 bg-[#E10000] rounded-lg flex items-center justify-center font-bold text-white text-xl overflow-hidden border-2 border-white/30">
                 <img src="/img/logo.jpg" alt="Logo" className="w-full h-full object-cover" />
               </div>
-              <span 
+              <span
                 className="font-bold text-xl text-white hidden sm:block"
                 style={{ fontFamily: 'Teko, sans-serif', letterSpacing: '0.05em' }}
               >
@@ -227,7 +227,7 @@ const Navbar = () => {
                   style={{ fontFamily: 'Barlow, sans-serif' }}
                   title="Moneda: Peso Colombiano"
                 >
-                  🇨🇴 COP
+                  <span className="text-[0.85em]">co</span> COP
                 </button>
                 <button
                   type="button"
@@ -240,7 +240,7 @@ const Navbar = () => {
                   style={{ fontFamily: 'Barlow, sans-serif' }}
                   title="Currency: US Dollar"
                 >
-                  🇺🇸 USD
+                  <span className="text-[0.85em]">us</span> USD
                 </button>
                 <button
                   type="button"
@@ -253,7 +253,7 @@ const Navbar = () => {
                   style={{ fontFamily: 'Barlow, sans-serif' }}
                   title="Moneda: Euro"
                 >
-                  🇪🇺 EUR
+                  <span className="text-[0.85em]">eu</span> EUR
                 </button>
               </div>
             </div>
@@ -268,7 +268,13 @@ const Navbar = () => {
                 title="Cambiar divisa COP / USD / EUR"
               >
                 <span>
-                  {currency === "COP" ? "🇨🇴 COP" : currency === "USD" ? "🇺🇸 USD" : "🇪🇺 EUR"}
+                  {currency === "COP" ? (
+                    <><span className="text-[0.85em]">co</span> COP</>
+                  ) : currency === "USD" ? (
+                    <><span className="text-[0.85em]">us</span> USD</>
+                  ) : (
+                    <><span className="text-[0.85em]">eu</span> EUR</>
+                  )}
                 </span>
               </button>
 
@@ -289,7 +295,7 @@ const Navbar = () => {
 
           {/* Mobile Menu */}
           {isMobileMenuOpen && (
-            <div 
+            <div
               className="md:hidden backdrop-blur-md border-t border-white/10 mobile-menu"
               style={{
                 backgroundImage: `linear-gradient(rgba(7, 25, 37, 0.95), rgba(7, 25, 37, 0.95)), url(${fondoimagen})`,
@@ -303,7 +309,7 @@ const Navbar = () => {
                     key={item.id}
                     onClick={() => scrollToSection(item.id)}
                     className="mobile-menu-item block w-full text-left px-4 py-3 text-white font-bold rounded-lg transition-all duration-300"
-                    style={{ 
+                    style={{
                       fontFamily: 'Barlow, sans-serif',
                       animationDelay: `${index * 0.1}s`
                     }}
@@ -327,7 +333,7 @@ const Navbar = () => {
                           : "bg-white/10 text-gray-300"
                       }`}
                     >
-                      🇨🇴 COP
+                      <span className="text-[0.75em]">co</span> COP
                     </button>
                     <button
                       type="button"
@@ -338,7 +344,7 @@ const Navbar = () => {
                           : "bg-white/10 text-gray-300"
                       }`}
                     >
-                      🇺🇸 USD
+                      <span className="text-[0.75em]">us</span> USD
                     </button>
                     <button
                       type="button"
@@ -349,7 +355,7 @@ const Navbar = () => {
                           : "bg-white/10 text-gray-300"
                       }`}
                     >
-                      🇪🇺 EUR
+                      <span className="text-[0.75em]">eu</span> EUR
                     </button>
                   </div>
                 </div>

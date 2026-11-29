@@ -25,3 +25,16 @@ test("does not render the promotional countdown popup", () => {
   expect(markup).not.toContain("¡Descuento Especial!");
   expect(markup).not.toContain("promo-popup-minimized");
 });
+
+test("renders currency labels with reduced lowercase prefixes and no flags", () => {
+  const markup = renderToString(<Navbar />);
+
+  expect(markup).not.toMatch(/🇨🇴|🇺🇸|🇪🇺/u);
+  [
+    ["co", "COP"],
+    ["us", "USD"],
+    ["eu", "EUR"]
+  ].forEach(([prefix, code]) => {
+    expect(markup).toContain(`<span class="text-[0.85em]">${prefix}</span> ${code}`);
+  });
+});
