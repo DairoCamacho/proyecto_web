@@ -19,6 +19,12 @@ jest.mock("../data/mock", () => ({
   whatsappNumber: "573000000000"
 }));
 
+test("renders the navbar with the requested dark background", () => {
+  const markup = renderToString(<Navbar />);
+
+  expect(markup).toMatch(/<nav class="[^"]*bg-\[#131313\][^"]*">/);
+});
+
 test("does not render the promotional countdown popup", () => {
   const markup = renderToString(<Navbar />);
 
