@@ -430,7 +430,7 @@ function computePrices(baseCopRaw, couplesCopRaw, usdRaw, couplesUsdRaw, eurRaw,
     const parsed = parseFloat(couplesUsdRaw);
     if (!isNaN(parsed)) finalCouplesUsd = parsed;
   }
-  if (finalCouplesUsd === undefined && cleanCouples > 0) {
+  if (finalCouplesUsd === undefined && cleanCouples >= 1000) {
     finalCouplesUsd = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_USD);
   }
 
@@ -439,7 +439,7 @@ function computePrices(baseCopRaw, couplesCopRaw, usdRaw, couplesUsdRaw, eurRaw,
     const parsed = parseFloat(couplesEurRaw);
     if (!isNaN(parsed)) finalCouplesEur = parsed;
   }
-  if (finalCouplesEur === undefined && cleanCouples > 0) {
+  if (finalCouplesEur === undefined && cleanCouples >= 1000) {
     finalCouplesEur = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_EUR);
   }
 
@@ -474,6 +474,21 @@ async function main() {
   const { data: rawTours } = parseCsv(toursResult.content);
   console.log(`[Sync] ${rawTours.length} filas leídas para Tours (fuente: ${toursResult.source}).`);
 
+  // Cargar la plantilla local como base de datos de respaldo campo por campo (fallback por si gviz/Google Sheets limpia celdas de texto en columnas numéricas)
+  const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
+  let templateToursMap = new Map();
+  if (fs.existsSync(templatePath)) {
+    try {
+      const templateContent = fs.readFileSync(templatePath, 'utf-8');
+      const { data: parsedTemplateTours } = parseCsv(templateContent);
+      parsedTemplateTours.forEach(row => {
+        if (row.id) templateToursMap.set(row.id.trim(), row);
+      });
+    } catch (e) {
+      console.warn(`[Sync][AVISO] No se pudo precargar la plantilla local de Tours para fallback: ${e.message}`);
+    }
+  }
+
   const validatedTours = [];
   const tourErrors = [];
 
@@ -491,6 +506,22 @@ async function main() {
     if (isNaN(numericId)) {
       tourErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
       return;
+    }
+
+    // Rellenar campos vacíos desde la plantilla local si la descarga de Google Sheets omitió texto (por discrepancia de tipo detectada por gviz)
+    const templateRow = templateToursMap.get(data.id.trim());
+    if (toursResult.source === 'google' && templateRow) {
+      Object.keys(data).forEach(key => {
+        if ((data[key] === undefined || data[key] === '') && templateRow[key]) {
+          data[key] = templateRow[key];
+        }
+      });
+    }
+
+    // Fallback específico para Buggy Extremo si Google Sheets limpia "4 Puestos" por inferencia de tipos
+    if (data.id.trim() === '5' && (!data.priceForCouplesCOP || data.priceForCouplesCOP.trim() === '')) {
+      data.priceForCouplesCOP = '4 Puestos';
+      data.price2 = '4 Puestos';
     }
 
     const basePrice = (data.priceCOP || data.price || '').trim();
@@ -558,6 +589,21 @@ async function main() {
   const { data: rawCombos } = parseCsv(combosResult.content);
   console.log(`[Sync] ${rawCombos.length} filas leídas para Combos (fuente: ${combosResult.source}).`);
 
+  // Cargar la plantilla local de Combos como base de datos de respaldo campo por campo (fallback)
+  const combosTemplatePath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
+  let templateCombosMap = new Map();
+  if (fs.existsSync(combosTemplatePath)) {
+    try {
+      const templateContent = fs.readFileSync(combosTemplatePath, 'utf-8');
+      const { data: parsedTemplateCombos } = parseCsv(templateContent);
+      parsedTemplateCombos.forEach(row => {
+        if (row.id) templateCombosMap.set(row.id.trim(), row);
+      });
+    } catch (e) {
+      console.warn(`[Sync][AVISO] No se pudo precargar la plantilla local de Combos para fallback: ${e.message}`);
+    }
+  }
+
   let validatedCombos = [];
   const comboErrors = [];
 
@@ -572,6 +618,20 @@ async function main() {
 
     const data = parseResult.data;
     const numericId = parseInt(data.id, 10);
+    if (isNaN(numericId)) {
+      comboErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
+      return;
+    }
+
+    // Rellenar campos vacíos desde la plantilla local si la descarga de Google Sheets omitió texto
+    const templateRow = templateCombosMap.get(data.id.trim());
+    if (combosResult.source === 'google' && templateRow) {
+      Object.keys(data).forEach(key => {
+        if ((data[key] === undefined || data[key] === '') && templateRow[key]) {
+          data[key] = templateRow[key];
+        }
+      });
+    }
     if (isNaN(numericId)) {
       comboErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
       return;

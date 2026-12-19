@@ -8,32 +8,32 @@ const generatedCombos = [
     "category": "dia-de-sol",
     "name": "Plan Dia De sol + Cuatrimotos",
     "name2": "Plan Dia De sol",
-    "shortDescription": "Una piscina natural para relajarse y disfrutar con amigos o familia combinado con una emocionante ruta en cuatrimoto.",
-    "priceCOP": "40.000",
+    "shortDescription": "Ven con tu familia o amigos a disfrutar un día de sol completo: piscinas naturales, charcos, buen almuerzo y adrenalina en cuatrimoto.",
+    "priceCOP": "60.000",
     "priceForCouplesCOP": "CUATRIMOTO BÁSICO",
-    "priceUSD": 13,
-    "priceEUR": 11,
-    "price": "40.000",
+    "priceUSD": 19,
+    "priceEUR": 17,
+    "price": "60.000",
     "price2": "CUATRIMOTO BÁSICO",
-    "individualPrice": "40.000",
+    "individualPrice": "60.000",
     "individual": "Dia de sol",
-    "pareja": "Cuatrimoto Básico",
-    "capacidad": "max 10 personas",
-    "duration": "Dia de sol",
-    "difficulty": "Fácil",
+    "pareja": "Ruta Cuatrimoto",
+    "capacidad": "max 30 personas",
+    "duration": "8 am / 5 pm",
+    "difficulty": "Intermedio",
     "toursPermitidos": [
       2
     ],
     "servicePermitidos": [],
     "image": "../img/dia de sol/6.jpg",
-    "fullDescription": "¡Esta es la aventura completa que estabas esperando! ☀️🥳 Una ruta en cuatrimoto por senderos y ríos de Cocorná, combinada con almuerzo campesino, acceso a piscina de agua natural, 🏊🏻 charco cristalino, inducción completa y sesión de fotos 🏞️. El combo perfecto para vivir la máxima emoción y luego relajarte en la hostería campestre.",
+    "fullDescription": "¿Manejar cuatrimotos en Cocorná y rematar en un charco cristalino?🏍️💦 Este es el plan que tu parche necesitaba.☀️🥳 Escápate un día entero a la naturaleza con todo resuelto, almuerzo, piscinas de agua natural, 🏊🏻 charco cristalino, inducción completa y sesión de fotos para el recuerdo 🏞️. El combo perfecto para vivir la máxima emoción y alejarte del trafico de la ciudad.",
     "features": [
       {
         "text": "Almuerzo típico incluido",
         "icon": "Soup"
       },
       {
-        "text": "1 piscina de agua natural",
+        "text": "Piscinas de agua natural",
         "icon": "WavesLadder"
       },
       {
@@ -45,7 +45,7 @@ const generatedCombos = [
         "icon": "Bubbles"
       },
       {
-        "text": "Ruta en Cuatrimoto Básico",
+        "text": "Ruta en Cuatrimoto Básico (2 Horas)",
         "icon": "Bike"
       }
     ],
@@ -55,20 +55,24 @@ const generatedCombos = [
         "icon": "Bike"
       },
       {
-        "text": "Ingreso a charco natural y cascada",
+        "text": "Ingreso a charco natural",
         "icon": "Bubbles"
       },
       {
-        "text": "Piscina de agua natural y zonas verdes",
+        "text": "Piscinas de agua natural y zonas verdes",
         "icon": "WavesLadder"
       },
       {
-        "text": "Almuerzo campestre completo",
+        "text": "Almuerzo completo",
         "icon": "Soup"
       },
       {
         "text": "Equipo de protección y póliza de seguro",
         "icon": "ShieldCheck"
+      },
+      {
+        "text": "Inducción de manejo",
+        "icon": "CheckCircle"
       }
     ],
     "itinerary": [
@@ -89,8 +93,8 @@ const generatedCombos = [
       },
       {
         "time": "4",
-        "activity": "Almuerzo campestre",
-        "description": "Delicioso almuerzo tradicional en la hostería"
+        "activity": "Almuerzo",
+        "description": "Deliciosa comida tradicional en la hostería"
       },
       {
         "time": "5",
