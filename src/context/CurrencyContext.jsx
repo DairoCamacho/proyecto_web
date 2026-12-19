@@ -54,39 +54,56 @@ export const CurrencyProvider = ({ children }) => {
   const formatPrice = (amountOrActivity, targetCurrency = currency, options = {}) => {
     const { showCode = true } = options;
 
+    const isNumericValue = (v) => {
+      if (v === undefined || v === null) return false;
+      const str = String(v).trim();
+      if (str === '') return false;
+      const digitsOnly = str.replace(/[.,'\s$-€]/g, '');
+      return /^\d+$/.test(digitsOnly);
+    };
+
+    const formatValueWithCurrency = (val, curr, showC = showCode) => {
+      if (val === undefined || val === null) return "";
+      const trimmed = String(val).trim();
+      if (trimmed === "") return "";
+
+      if (isNumericValue(trimmed)) {
+        const num = parseInt(trimmed.replace(/[^0-9]/g, ''), 10) || 0;
+        if (curr === "COP") {
+          const formatted = num.toLocaleString("es-CO");
+          return `$${formatted}${showC ? " COP" : ""}`;
+        }
+        if (curr === "USD") {
+          return `$${num}${showC ? " USD" : ""}`;
+        }
+        if (curr === "EUR") {
+          return `€${num}${showC ? " EUR" : ""}`;
+        }
+      }
+      return trimmed;
+    };
+
     // If passed an activity object that has priceUSD, priceEUR or couple pricing directly
     if (amountOrActivity && typeof amountOrActivity === "object") {
       if (options.isCouple || options.couple) {
-        if (targetCurrency === "USD" && amountOrActivity.priceForCouplesUSD !== undefined) {
-          return `$${amountOrActivity.priceForCouplesUSD}${showCode ? " USD" : ""}`;
+        if (targetCurrency === "USD") {
+          return formatValueWithCurrency(amountOrActivity.priceForCouplesUSD, "USD");
         }
-        if (targetCurrency === "EUR" && amountOrActivity.priceForCouplesEUR !== undefined) {
-          return `€${amountOrActivity.priceForCouplesEUR}${showCode ? " EUR" : ""}`;
+        if (targetCurrency === "EUR") {
+          return formatValueWithCurrency(amountOrActivity.priceForCouplesEUR, "EUR");
         }
-        return formatPrice(amountOrActivity.priceForCouplesCOP || amountOrActivity.price2, targetCurrency, options);
+        return formatValueWithCurrency(amountOrActivity.priceForCouplesCOP || amountOrActivity.price2, "COP");
       }
-      if (targetCurrency === "USD" && amountOrActivity.priceUSD !== undefined) {
-        return `$${amountOrActivity.priceUSD}${showCode ? " USD" : ""}`;
+      if (targetCurrency === "USD") {
+        return formatValueWithCurrency(amountOrActivity.priceUSD, "USD");
       }
-      if (targetCurrency === "EUR" && amountOrActivity.priceEUR !== undefined) {
-        return `€${amountOrActivity.priceEUR}${showCode ? " EUR" : ""}`;
+      if (targetCurrency === "EUR") {
+        return formatValueWithCurrency(amountOrActivity.priceEUR, "EUR");
       }
-      return formatPrice(amountOrActivity.priceCOP || amountOrActivity.price, targetCurrency, options);
+      return formatValueWithCurrency(amountOrActivity.priceCOP || amountOrActivity.price, "COP");
     }
 
-    const cleanCOP = parseCOP(amountOrActivity);
-    if (targetCurrency === "EUR") {
-      const eurValue = Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_EUR);
-      return `€${eurValue}${showCode ? " EUR" : ""}`;
-    }
-    if (targetCurrency === "USD") {
-      const usdValue = Math.round(cleanCOP / EXCHANGE_RATE_COP_TO_USD);
-      return `$${usdValue}${showCode ? " USD" : ""}`;
-    }
-
-    // Default COP
-    const formattedCOP = cleanCOP.toLocaleString("es-CO");
-    return `$${formattedCOP}${showCode ? " COP" : ""}`;
+    return formatValueWithCurrency(amountOrActivity, targetCurrency);
   };
 
   return (

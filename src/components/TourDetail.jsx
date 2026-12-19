@@ -761,7 +761,7 @@ const handleWhatsAppHelp = () => {
                   {tour.pareja}
                 </div>
                 <div className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform" style={{ fontFamily: 'Teko, sans-serif' }}>
-                  {tour.price2 && /[0-9]{2,}/.test(tour.price2) && !tour.price2.toLowerCase().includes("puesto") ? formatPrice(tour.price2) : tour.price2}
+                  {formatPrice(tour, currency, { isCouple: true })}
                 </div>
                 <div className="text-gray-300 text-[9px] md:text-xs" style={{ fontFamily: 'Barlow, sans-serif' }}>
                   

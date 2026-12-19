@@ -301,7 +301,7 @@ const ServiceSection = () => {
                           className="text-xl md:text-2xl text-[#FF5404] font-black"
                           style={{ fontFamily: "Teko, sans-serif" }}
                         >
-                          {service.price2 && /[0-9]{2,}/.test(service.price2) ? formatPrice(service.price2) : service.price2}
+                          {formatPrice(service, currency, { isCouple: true })}
                         </div>
                       </motion.div>
                     </motion.div>

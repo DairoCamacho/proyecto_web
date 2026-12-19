@@ -144,14 +144,7 @@ const ToursSection = ({ selectedDestination = "all", onSelectDestination }) => {
   };
 
   const renderPrice2 = (tour) => {
-    if (!tour.price2) return null;
-    const isNumeric =
-      /[0-9]{2,}/.test(tour.price2) &&
-      !tour.price2.toLowerCase().includes("puesto");
-    if (isNumeric) {
-      return formatPrice(tour.price2);
-    }
-    return tour.price2;
+    return formatPrice(tour, currency, { isCouple: true });
   };
 
   // Variantes optimizadas para framer-motion

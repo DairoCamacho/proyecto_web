@@ -835,7 +835,7 @@ const ServiceDetail = () => {
                   className="text-2xl md:text-3xl lg:text-4xl text-white font-black mb-0.5 md:mb-1 group-hover:scale-110 transition-transform"
                   style={{ fontFamily: "Teko, sans-serif" }}
                 >
-                  {service.price2 && /[0-9]{2,}/.test(service.price2) ? formatPrice(service.price2) : service.price2}
+                  {formatPrice(service, currency, { isCouple: true })}
                 </div>
                 <div
                   className="text-gray-300 text-[9px] md:text-xs"
