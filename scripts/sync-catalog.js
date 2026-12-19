@@ -378,10 +378,30 @@ async function getSheetContent(sheetName, templateFilename) {
   throw new Error(`No se encontró fuente de datos remota ni plantilla en: ${templatePath}`);
 }
 
+// Normalizar y formatear precios en COP (pesos colombianos) con soporte para formato abreviado o completo
+function formatCop(value) {
+  if (!value) return '';
+  const trimmed = value.trim();
+  // Quitar puntos, comas, comillas simples y espacios para ver si queda solo un número
+  const digitsOnly = trimmed.replace(/[.,'\s]/g, '');
+  if (/^\d+$/.test(digitsOnly)) {
+    let num = parseInt(digitsOnly, 10) || 0;
+    if (num === 0) return trimmed;
+    // Si el número es menor a 10000 (ej: 185, 1190, 1346), probablemente esté expresado en miles.
+    // Lo multiplicamos por 1000 para obtener el valor real (ej: 185000, 1190000, 1346000)
+    if (num < 10000) {
+      num = num * 1000;
+    }
+    // Formatear con puntos como separadores de miles
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  return trimmed;
+}
+
 // Procesar precios con soporte para 6 columnas y fallback automático
 function computePrices(baseCopRaw, couplesCopRaw, usdRaw, couplesUsdRaw, eurRaw, couplesEurRaw) {
-  const baseCop = (baseCopRaw || '').trim();
-  const couplesCop = (couplesCopRaw || '').trim();
+  const baseCop = formatCop(baseCopRaw);
+  const couplesCop = formatCop(couplesCopRaw);
   const cleanBase = parseInt(baseCop.replace(/[^0-9]/g, ''), 10) || 0;
   const cleanCouples = parseInt(couplesCop.replace(/[^0-9]/g, ''), 10) || 0;
 
