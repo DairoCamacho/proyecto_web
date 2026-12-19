@@ -10,12 +10,11 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const zlib = require('zlib');
 const { URL } = require('url');
 const { z } = require('zod');
 
-// Tasas de cambio oficiales para fallback de precios
-const EXCHANGE_RATE_COP_TO_USD = 3184;
-const EXCHANGE_RATE_COP_TO_EUR = 3576;
+// No se usan tasas de cambio: la hoja de Google Sheets es la única fuente de verdad.
 
 // Cargar variables de entorno desde .env manualmente para no requerir dependencias externas
 function loadEnv() {
@@ -127,9 +126,18 @@ function parseCsv(content) {
     throw new Error('El archivo CSV no contiene suficientes filas.');
   }
 
+  return rowsToObjects(rows);
+}
+
+// Convertir una matriz de filas (CSV o XLSX) en objetos usando la fila de encabezados detectada
+function rowsToObjects(rows) {
+  if (rows.length < 2) {
+    throw new Error('La hoja no contiene suficientes filas.');
+  }
+
   // Localizar la fila de encabezados (que contenga "id" y "destinationId" o "name")
   let headerIndex = rows.findIndex(r => {
-    const cleaned = r.map(c => c.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    const cleaned = r.map(c => String(c).replace(/^["']|["']$/g, '').trim().toLowerCase());
     return cleaned.includes('id') && (cleaned.includes('destinationid') || cleaned.includes('name'));
   });
 
@@ -138,18 +146,18 @@ function parseCsv(content) {
     headerIndex = 0;
   }
 
-  const headers = rows[headerIndex].map(h => h.replace(/^["']|["']$/g, '').trim());
+  const headers = rows[headerIndex].map(h => String(h).replace(/^["']|["']$/g, '').trim());
   const data = [];
 
   for (let r = headerIndex + 1; r < rows.length; r++) {
     const row = rows[r];
     // Ignorar filas totalmente vacías
-    if (!row.some(cell => cell.length > 0)) continue;
+    if (!row.some(cell => String(cell).length > 0)) continue;
 
     const obj = {};
     headers.forEach((h, idx) => {
       if (!h) return;
-      let val = row[idx] !== undefined ? row[idx] : '';
+      let val = row[idx] !== undefined ? String(row[idx]) : '';
       if (val.startsWith('"') && val.endsWith('"')) {
         val = val.slice(1, -1);
       }
@@ -350,18 +358,243 @@ function fetchWithRedirects(urlStr, maxRedirects = 5) {
   });
 }
 
-// Descargar o leer CSV para una hoja dada ('Tours' o 'Combos')
+// Descargar contenido binario (XLSX) con soporte de redirecciones
+function fetchBufferWithRedirects(urlStr, maxRedirects = 5) {
+  return new Promise((resolve, reject) => {
+    if (maxRedirects <= 0) {
+      return reject(new Error('Demasiadas redirecciones HTTP.'));
+    }
+
+    const parsedUrl = new URL(urlStr);
+    const client = parsedUrl.protocol === 'https:' ? https : http;
+
+    const req = client.get(parsedUrl, {
+      headers: { 'User-Agent': 'NodeJS/SyncCatalog (4Aventuras)' },
+      timeout: 20000
+    }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        const nextUrl = new URL(res.headers.location, parsedUrl).toString();
+        return resolve(fetchBufferWithRedirects(nextUrl, maxRedirects - 1));
+      }
+      if (res.statusCode !== 200) {
+        return reject(new Error(`Respuesta HTTP no exitosa: ${res.statusCode} ${res.statusMessage}`));
+      }
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+    });
+
+    req.on('timeout', () => {
+      req.destroy();
+      reject(new Error('Timeout de conexión al descargar la hoja de cálculo (20s).'));
+    });
+
+    req.on('error', err => reject(err));
+  });
+}
+
+// ------------------------------------------------------------------
+// Lectura XLSX sin dependencias: entrega los valores crudos de cada celda.
+// Es la única fuente que respeta el TEXTO literal escrito en la hoja, porque
+// los endpoints CSV/HTML de Google infieren el tipo de columna y convierten en
+// vacío cualquier texto dentro de una columna numérica (p. ej. "3 Puestos").
+// ------------------------------------------------------------------
+function readZipEntries(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= 0 && i > buf.length - 66000; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('El archivo XLSX no es un ZIP válido.');
+
+  const count = buf.readUInt16LE(eocd + 10);
+  let off = buf.readUInt32LE(eocd + 16);
+  const entries = [];
+
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > buf.length || buf.readUInt32LE(off) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(off + 10);
+    const compSize = buf.readUInt32LE(off + 20);
+    const nameLen = buf.readUInt16LE(off + 28);
+    const extraLen = buf.readUInt16LE(off + 30);
+    const commentLen = buf.readUInt16LE(off + 32);
+    const localOff = buf.readUInt32LE(off + 42);
+    const name = buf.toString('utf8', off + 46, off + 46 + nameLen);
+    entries.push({ name, method, compSize, localOff });
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+
+  const files = {};
+  entries.forEach(e => {
+    if (e.name.endsWith('/')) return;
+    const lh = e.localOff;
+    if (lh + 30 > buf.length || buf.readUInt32LE(lh) !== 0x04034b50) return;
+    const nameLen = buf.readUInt16LE(lh + 26);
+    const extraLen = buf.readUInt16LE(lh + 28);
+    const start = lh + 30 + nameLen + extraLen;
+    const raw = buf.slice(start, start + e.compSize);
+    try {
+      files[e.name] = e.method === 0 ? raw : zlib.inflateRawSync(raw);
+    } catch (err) {
+      // entrada corrupta: se omite
+    }
+  });
+
+  return files;
+}
+
+function xmlUnescape(str) {
+  return String(str)
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&amp;/g, '&');
+}
+
+function collectTagsText(xml, tag) {
+  const out = [];
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g');
+  let m;
+  while ((m = re.exec(xml)) !== null) {
+    out.push(xmlUnescape(m[1]));
+  }
+  return out;
+}
+
+function parseSharedStrings(xml) {
+  if (!xml) return [];
+  const strings = [];
+  const siRe = /<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g;
+  let m;
+  while ((m = siRe.exec(xml)) !== null) {
+    strings.push(collectTagsText(m[1], 't').join(''));
+  }
+  return strings;
+}
+
+function columnIndexFromRef(ref) {
+  const letters = String(ref).replace(/[^A-Z]/g, '');
+  let index = 0;
+  for (let i = 0; i < letters.length; i++) {
+    index = index * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return index - 1;
+}
+
+function parseXlsxSheetRows(sheetXml, sharedStrings) {
+  const rows = [];
+  const rowRe = /<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g;
+  let rowMatch;
+
+  while ((rowMatch = rowRe.exec(sheetXml)) !== null) {
+    const rowXml = rowMatch[1];
+    const cells = [];
+    const cellRe = /<c(\s[^>]*)?(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let cellMatch;
+
+    while ((cellMatch = cellRe.exec(rowXml)) !== null) {
+      const attrs = cellMatch[1] || '';
+      const inner = cellMatch[2] || '';
+      const refMatch = attrs.match(/r="([A-Z]+\d+)"/);
+      const typeMatch = attrs.match(/t="([^"]+)"/);
+      const type = typeMatch ? typeMatch[1] : 'n';
+      const colIndex = refMatch ? columnIndexFromRef(refMatch[1]) : cells.length;
+
+      let value = '';
+      if (type === 'inlineStr') {
+        value = collectTagsText(inner, 't').join('');
+      } else {
+        const vMatch = inner.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/);
+        const raw = vMatch ? xmlUnescape(vMatch[1]) : '';
+        if (type === 's') {
+          const idx = parseInt(raw, 10);
+          value = Number.isInteger(idx) && idx >= 0 && idx < sharedStrings.length ? sharedStrings[idx] : '';
+        } else if (type === 'str' || type === 'e') {
+          value = raw;
+        } else {
+          // Celda numérica: se normaliza para no arrastrar el sufijo decimal de Excel ("185.0" -> "185")
+          const asNumber = Number(raw);
+          value = raw !== '' && Number.isFinite(asNumber) ? String(asNumber) : raw;
+        }
+      }
+
+      while (cells.length < colIndex) cells.push('');
+      cells[colIndex] = value;
+    }
+
+    rows.push(cells);
+  }
+
+  return rows;
+}
+
+function parseXlsxSheetByName(xlsxBuffer, sheetName) {
+  const files = readZipEntries(xlsxBuffer);
+  const workbook = files['xl/workbook.xml'];
+  const rels = files['xl/_rels/workbook.xml.rels'];
+  if (!workbook || !rels) throw new Error('El XLSX no contiene workbook.xml.');
+
+  const relsXml = rels.toString('utf8');
+  const targets = {};
+  const relRe = /<Relationship\s[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g;
+  let relMatch;
+  while ((relMatch = relRe.exec(relsXml)) !== null) {
+    targets[relMatch[1]] = relMatch[2].replace(/^\.?\//, '');
+  }
+
+  const sheetRe = /<sheet\s[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g;
+  let targetPath = null;
+  let sheetMatch;
+  while ((sheetMatch = sheetRe.exec(workbook.toString('utf8'))) !== null) {
+    const name = xmlUnescape(sheetMatch[1]);
+    if (name.trim().toLowerCase() === sheetName.trim().toLowerCase()) {
+      const relTarget = targets[sheetMatch[2]];
+      if (relTarget) {
+        targetPath = relTarget.startsWith('worksheets/') ? 'xl/' + relTarget : 'xl/' + relTarget;
+      }
+      break;
+    }
+  }
+
+  if (!targetPath || !files[targetPath]) {
+    throw new Error(`La pestaña '${sheetName}' no existe en la hoja de cálculo.`);
+  }
+
+  const sharedStrings = parseSharedStrings(files['xl/sharedStrings.xml'] ? files['xl/sharedStrings.xml'].toString('utf8') : '');
+  return parseXlsxSheetRows(files[targetPath].toString('utf8'), sharedStrings);
+}
+
+// Descargar o leer los datos de una hoja ('Tours' o 'Combos')
 async function getSheetContent(sheetName, templateFilename) {
   const sheetId = process.env.REACT_APP_GOOGLE_SHEET_ID || process.env.GOOGLE_SHEET_ID;
 
   if (sheetId && sheetId.trim().length > 0) {
-    const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId.trim()}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
+    // Fuente principal: XLSX crudo (texto literal tal como se escribió en la hoja)
+    const xlsxUrl = `https://docs.google.com/spreadsheets/d/${sheetId.trim()}/export?format=xlsx`;
     try {
-      const csv = await fetchWithRedirects(sheetUrl);
-      return {
-        content: csv,
-        source: 'google'
-      };
+      const buffer = await fetchBufferWithRedirects(xlsxUrl);
+      const rows = parseXlsxSheetByName(buffer, sheetName);
+      const parsed = rowsToObjects(rows);
+      if (parsed.data.length > 0) {
+        return { ...parsed, source: 'google' };
+      }
+      console.warn(`[Sync][AVISO] La pestaña '${sheetName}' llegó vacía en XLSX.`);
+    } catch (err) {
+      console.warn(`[Sync][AVISO] No se pudo leer '${sheetName}' en XLSX: ${err.message}`);
+    }
+
+    // Respaldo: CSV de gviz (puede perder texto dentro de columnas numéricas)
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId.trim()}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
+    try {
+      const csv = await fetchWithRedirects(csvUrl);
+      const parsed = parseCsv(csv);
+      console.warn(`[Sync][AVISO] '${sheetName}' se leyó por CSV (gviz) como respaldo.`);
+      return { ...parsed, source: 'google' };
     } catch (err) {
       console.warn(`[Sync][AVISO] No se pudo descargar la pestaña '${sheetName}' desde Google Sheets: ${err.message}`);
     }
@@ -369,10 +602,8 @@ async function getSheetContent(sheetName, templateFilename) {
 
   const templatePath = path.resolve(__dirname, `../public/templates/${templateFilename}`);
   if (fs.existsSync(templatePath)) {
-    return {
-      content: fs.readFileSync(templatePath, 'utf-8'),
-      source: 'template'
-    };
+    const parsed = parseCsv(fs.readFileSync(templatePath, 'utf-8'));
+    return { ...parsed, source: 'template' };
   }
 
   throw new Error(`No se encontró fuente de datos remota ni plantilla en: ${templatePath}`);
@@ -381,14 +612,14 @@ async function getSheetContent(sheetName, templateFilename) {
 // Normalizar y formatear precios en COP (pesos colombianos) con soporte para formato abreviado o completo
 function formatCop(value) {
   if (!value) return '';
-  const trimmed = value.trim();
+  const trimmed = String(value).trim();
   // Quitar puntos, comas, comillas simples y espacios para ver si queda solo un número
   const digitsOnly = trimmed.replace(/[.,'\s]/g, '');
   if (/^\d+$/.test(digitsOnly)) {
     let num = parseInt(digitsOnly, 10) || 0;
     if (num === 0) return trimmed;
-    // Si el número es menor a 10000 (ej: 185, 1190, 1346), probablemente esté expresado en miles.
-    // Lo multiplicamos por 1000 para obtener el valor real (ej: 185000, 1190000, 1346000)
+    // Si el número es menor a 10000 (ej: 185, 1190, 1346), la hoja lo expresa en miles.
+    // Se completa a su valor real (ej: 185000, 1190000, 1346000).
     if (num < 10000) {
       num = num * 1000;
     }
@@ -398,61 +629,31 @@ function formatCop(value) {
   return trimmed;
 }
 
-// Procesar precios con soporte para 6 columnas y fallback automático
+// Valor de moneda extranjera: se entrega EXACTAMENTE como viene en la hoja.
+// Sin conversiones, sin tasas de cambio y sin valores derivados.
+function normalizeCurrencyValue(raw) {
+  const value = (raw === undefined || raw === null ? '' : String(raw)).trim();
+  if (value === '') return undefined;
+  if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+  return value;
+}
+
+// Ensamblar los campos de precio. La hoja de cálculo es la única fuente de verdad:
+// un campo vacío queda vacío, y un campo con valor se respeta tal cual llega.
 function computePrices(baseCopRaw, couplesCopRaw, usdRaw, couplesUsdRaw, eurRaw, couplesEurRaw) {
   const baseCop = formatCop(baseCopRaw);
-  const couplesCop = formatCop(couplesCopRaw);
-  const cleanBase = parseInt(baseCop.replace(/[^0-9]/g, ''), 10) || 0;
-  const cleanCouples = parseInt(couplesCop.replace(/[^0-9]/g, ''), 10) || 0;
-
-  // Precios Individuales USD / EUR
-  let finalUsd = undefined;
-  if (usdRaw && usdRaw.trim() !== '') {
-    const parsed = parseFloat(usdRaw);
-    if (!isNaN(parsed)) finalUsd = parsed;
-  }
-  if (finalUsd === undefined && cleanBase > 0) {
-    finalUsd = Math.round(cleanBase / EXCHANGE_RATE_COP_TO_USD);
-  }
-
-  let finalEur = undefined;
-  if (eurRaw && eurRaw.trim() !== '') {
-    const parsed = parseFloat(eurRaw);
-    if (!isNaN(parsed)) finalEur = parsed;
-  }
-  if (finalEur === undefined && cleanBase > 0) {
-    finalEur = Math.round(cleanBase / EXCHANGE_RATE_COP_TO_EUR);
-  }
-
-  // Precios Pareja USD / EUR
-  let finalCouplesUsd = undefined;
-  if (couplesUsdRaw && couplesUsdRaw.trim() !== '') {
-    const parsed = parseFloat(couplesUsdRaw);
-    if (!isNaN(parsed)) finalCouplesUsd = parsed;
-  }
-  if (finalCouplesUsd === undefined && cleanCouples >= 1000) {
-    finalCouplesUsd = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_USD);
-  }
-
-  let finalCouplesEur = undefined;
-  if (couplesEurRaw && couplesEurRaw.trim() !== '') {
-    const parsed = parseFloat(couplesEurRaw);
-    if (!isNaN(parsed)) finalCouplesEur = parsed;
-  }
-  if (finalCouplesEur === undefined && cleanCouples >= 1000) {
-    finalCouplesEur = Math.round(cleanCouples / EXCHANGE_RATE_COP_TO_EUR);
-  }
+  const couplesCop = formatCop(couplesCopRaw) || undefined;
 
   return {
     priceCOP: baseCop,
-    priceForCouplesCOP: couplesCop || undefined,
-    priceUSD: finalUsd !== undefined ? finalUsd : 0,
-    priceForCouplesUSD: finalCouplesUsd,
-    priceEUR: finalEur,
-    priceForCouplesEUR: finalCouplesEur,
+    priceForCouplesCOP: couplesCop,
+    priceUSD: normalizeCurrencyValue(usdRaw),
+    priceForCouplesUSD: normalizeCurrencyValue(couplesUsdRaw),
+    priceEUR: normalizeCurrencyValue(eurRaw),
+    priceForCouplesEUR: normalizeCurrencyValue(couplesEurRaw),
     // Alias de retrocompatibilidad
     price: baseCop,
-    price2: couplesCop || undefined
+    price2: couplesCop
   };
 }
 
@@ -471,23 +672,8 @@ async function main() {
   // ----------------------------------------------------
   console.log('\n[1/2] Sincronizando Actividades (pestaña Tours)...');
   const toursResult = await getSheetContent('Tours', 'catalogo_actividades_template.csv');
-  const { data: rawTours } = parseCsv(toursResult.content);
+  const rawTours = toursResult.data;
   console.log(`[Sync] ${rawTours.length} filas leídas para Tours (fuente: ${toursResult.source}).`);
-
-  // Cargar la plantilla local como base de datos de respaldo campo por campo (fallback por si gviz/Google Sheets limpia celdas de texto en columnas numéricas)
-  const templatePath = path.resolve(__dirname, '../public/templates/catalogo_actividades_template.csv');
-  let templateToursMap = new Map();
-  if (fs.existsSync(templatePath)) {
-    try {
-      const templateContent = fs.readFileSync(templatePath, 'utf-8');
-      const { data: parsedTemplateTours } = parseCsv(templateContent);
-      parsedTemplateTours.forEach(row => {
-        if (row.id) templateToursMap.set(row.id.trim(), row);
-      });
-    } catch (e) {
-      console.warn(`[Sync][AVISO] No se pudo precargar la plantilla local de Tours para fallback: ${e.message}`);
-    }
-  }
 
   const validatedTours = [];
   const tourErrors = [];
@@ -506,22 +692,6 @@ async function main() {
     if (isNaN(numericId)) {
       tourErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
       return;
-    }
-
-    // Rellenar campos vacíos desde la plantilla local si la descarga de Google Sheets omitió texto (por discrepancia de tipo detectada por gviz)
-    const templateRow = templateToursMap.get(data.id.trim());
-    if (toursResult.source === 'google' && templateRow) {
-      Object.keys(data).forEach(key => {
-        if ((data[key] === undefined || data[key] === '') && templateRow[key]) {
-          data[key] = templateRow[key];
-        }
-      });
-    }
-
-    // Fallback específico para Buggy Extremo si Google Sheets limpia "4 Puestos" por inferencia de tipos
-    if (data.id.trim() === '5' && (!data.priceForCouplesCOP || data.priceForCouplesCOP.trim() === '')) {
-      data.priceForCouplesCOP = '4 Puestos';
-      data.price2 = '4 Puestos';
     }
 
     const basePrice = (data.priceCOP || data.price || '').trim();
@@ -581,28 +751,13 @@ async function main() {
     console.warn(`[Sync][AVISO] Falló obtención de Combos remota: ${err.message}. Usando plantilla local.`);
     const fallbackPath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
     combosResult = {
-      content: fs.readFileSync(fallbackPath, 'utf-8'),
+      ...parseCsv(fs.readFileSync(fallbackPath, 'utf-8')),
       source: 'template'
     };
   }
 
-  const { data: rawCombos } = parseCsv(combosResult.content);
+  const rawCombos = combosResult.data;
   console.log(`[Sync] ${rawCombos.length} filas leídas para Combos (fuente: ${combosResult.source}).`);
-
-  // Cargar la plantilla local de Combos como base de datos de respaldo campo por campo (fallback)
-  const combosTemplatePath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
-  let templateCombosMap = new Map();
-  if (fs.existsSync(combosTemplatePath)) {
-    try {
-      const templateContent = fs.readFileSync(combosTemplatePath, 'utf-8');
-      const { data: parsedTemplateCombos } = parseCsv(templateContent);
-      parsedTemplateCombos.forEach(row => {
-        if (row.id) templateCombosMap.set(row.id.trim(), row);
-      });
-    } catch (e) {
-      console.warn(`[Sync][AVISO] No se pudo precargar la plantilla local de Combos para fallback: ${e.message}`);
-    }
-  }
 
   let validatedCombos = [];
   const comboErrors = [];
@@ -618,20 +773,6 @@ async function main() {
 
     const data = parseResult.data;
     const numericId = parseInt(data.id, 10);
-    if (isNaN(numericId)) {
-      comboErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
-      return;
-    }
-
-    // Rellenar campos vacíos desde la plantilla local si la descarga de Google Sheets omitió texto
-    const templateRow = templateCombosMap.get(data.id.trim());
-    if (combosResult.source === 'google' && templateRow) {
-      Object.keys(data).forEach(key => {
-        if ((data[key] === undefined || data[key] === '') && templateRow[key]) {
-          data[key] = templateRow[key];
-        }
-      });
-    }
     if (isNaN(numericId)) {
       comboErrors.push(`Fila ${rowNumber}: El ID "${data.id}" debe ser un número entero válido.`);
       return;
@@ -780,11 +921,24 @@ async function main() {
     }
   }
 
+  // Serializar los datos leídos de la hoja para respaldarlos como plantilla local
+  function dataToCsv(headers, data) {
+    const escapeCell = (cell) => {
+      const value = cell === undefined || cell === null ? '' : String(cell);
+      return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+    };
+    const lines = [headers.map(escapeCell).join(',')];
+    data.forEach(row => {
+      lines.push(headers.map(h => escapeCell(row[h])).join(','));
+    });
+    return lines.join('\n');
+  }
+
   if (toursResult.source === 'google') {
-    safeBackupWrite('catalogo_actividades_template.csv', toursResult.content);
+    safeBackupWrite('catalogo_actividades_template.csv', dataToCsv(toursResult.headers, toursResult.data));
   }
   if (combosResult.source === 'google' && hasRealCombos && comboErrors.length === 0) {
-    safeBackupWrite('catalogo_combos_template.csv', combosResult.content);
+    safeBackupWrite('catalogo_combos_template.csv', dataToCsv(combosResult.headers, combosResult.data));
   }
 
   // ----------------------------------------------------
