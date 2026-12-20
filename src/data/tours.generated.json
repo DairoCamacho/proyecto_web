@@ -3,16 +3,16 @@
     "id": 2,
     "destinationId": "medellin",
     "category": "cuatrimoto",
-    "name": "Cuatrimoto Básico - Rio Maria Parda",
-    "shortDescription": "Para aventureros con experiencia básica. Terrenos variados y emociones más intensas en rutas desafiantes.",
+    "name": "Cuatrimoto Básica - Charco Maria Parda",
+    "shortDescription": "¿Primera vez en cuatrimoto? No necesitas experiencia para esta ruta la tierra y los rios te esperan.",
     "priceCOP": "185.000",
-    "priceForCouplesCOP": "238.000",
-    "priceUSD": 46,
-    "priceForCouplesUSD": 75,
-    "priceEUR": 52,
-    "priceForCouplesEUR": 67,
+    "priceForCouplesCOP": "220.000",
+    "priceUSD": 59,
+    "priceForCouplesUSD": 70,
+    "priceEUR": 53,
+    "priceForCouplesEUR": 63,
     "price": "185.000",
-    "price2": "238.000",
+    "price2": "220.000",
     "individual": "individual",
     "pareja": "pareja",
     "capacidad": "Máx. 12 personas",
@@ -25,27 +25,23 @@
         "icon": "Mountain"
       },
       {
-        "text": "Rutas panorámicas",
+        "text": "Vistas panorámicas",
         "icon": "Eye"
       },
       {
-        "text": "2 charcos de agua cristalina",
+        "text": "Charco de agua cristalina",
         "icon": "Droplets"
+      },
+      {
+        "text": "12 Kilometros de recorrido",
+        "icon": "Zap"
       }
     ],
-    "fullDescription": "Este tour intermedio te llevará por terrenos más desafiantes, incluyendo colinas, ríos poco profundos y senderos rocosos. Prepárate para sentir la verdadera emoción del off-road.",
+    "fullDescription": "Ideal si buscas algo más que simplemente manejar. Avanza por subidas suaves y tramos de agua poco profunda a un ritmo pensado para ganar tecnica y disfrutar sin agobios. En el camino haremos una parada para nadar y tomar fotos únicas en el Río Cocornar, junto al cristalino charco María Parda. No necesitas experiencia previa: te guiamos paso a paso.",
     "included": [
-      {
-        "text": "Fiambre tradicional",
-        "icon": "Sandwich"
-      },
       {
         "text": "Cuatrimoto 200cc automática",
         "icon": "Bike"
-      },
-      {
-        "text": "Casco certificado DOT",
-        "icon": "HardHat"
       },
       {
         "text": "Equipo de protección completo",
@@ -58,38 +54,42 @@
       {
         "text": "Fotos en lugares icónicos del municipio",
         "icon": "Camera"
+      },
+      {
+        "text": "Inducción de manejo",
+        "icon": "CheckCircle"
       }
     ],
     "itinerary": [
       {
         "time": "1",
-        "activity": "Bienvenida y preparación",
-        "description": "Registro y firma de documentos, inducción de seguridad"
+        "activity": "Bienvenida y puesta a punto",
+        "description": "Registro, equipo de protección e inducción práctica de seguridad y manejo para que salgas con total confianza, incluso si es tu primera vez."
       },
       {
         "time": "2",
-        "activity": "Off-road",
-        "description": "Al primer Charco Las Arenosas"
+        "activity": "Paso por el pueblo y salida a ruta",
+        "description": "Recorrido tranquilo y controlado por las calles del pueblo para tomar el pulso a la cuatrimoto y llegar a los caminos rurales."
       },
       {
         "time": "3",
-        "activity": "Primer Chapuzón",
-        "description": "Descripción del lugar, fotos, y baño en el charco Las Arenosas"
+        "activity": "Primer tramo off-road – Charco Las Arenosas",
+        "description": "Toma de contacto con el terreno en subidas y bajadas suaves hasta llegar al primer punto del rio Cocorna"
       },
       {
         "time": "4",
-        "activity": "Off road a María Parda",
-        "description": "Continuamos nuestra aventura hacia el icónico Charco María Parda"
+        "activity": "Travesía hacia María Parda",
+        "description": "Continuamos por senderos y pasos de agua poco profunda mientras ganas soltura sobre la cuatrimoto, rumbo al icónico Charco María Parda."
       },
       {
         "time": "5",
-        "activity": "Leyenda María Parda",
-        "description": "Breve historia y baño en el río María Parda"
+        "activity": "Leyenda de María Parda y baño en el río Cocorná",
+        "description": "Pausa para escuchar la historia detrás del nombre, refrescarte en el río y tomar fotos para el recuerdo."
       },
       {
-        "time": "6",
-        "activity": "Retorno",
-        "description": "Regreso al punto de inicio"
+        "time": "5",
+        "activity": "Regreso al punto de partida",
+        "description": "Vuelta controlada por la ruta y el pueblo hasta el punto inicial."
       }
     ],
     "requirements": [
@@ -156,14 +156,14 @@
         "icon": "Mountain"
       },
       {
-        "text": "Fiambre montañero",
+        "text": "Comida tradicional Colombiana: fiambre (plato típico antioqueño envuelto en hoja de bijao)",
         "icon": "Sandwich"
       }
     ],
-    "fullDescription": "Para los aventureros experimentados. Este tour avanzado te reta con terrenos técnicos, pendientes desafiantes, obstáculos naturales y la velocidad justa para elevar tu adrenalina hacia el río de aguas más cristalinas de Colombia.",
+    "fullDescription": "Para los verdaderos aventureros: este tour avanzado te desafía con terrenos extremos, pendientes pronunciadas y obstáculos naturales en Cuatrimoto. La recompensa final es el paradisíaco Río Melcocho, famoso por tener una de las aguas más cristalinas de Colombia, donde podrás sumergirte y recargar energías rodeado de naturaleza virgen.\n\nEl fiambre tradicional Colombiano es un plato de comida portátil, compuesto por arroz, chicharrón, papa, platano maduro y huevo, estos  alimentos son cocinados por separado, se reúnen y envuelven en hojas de plátano o de bijao (atadas con pita, cabuya o bejuco).\n\nLa Cuatrimoto es la mejor opción para quienes buscan conducción individual, mayor contacto directo con el barro/agua y una experiencia más física.\n\nEl Buggy es la mejor opción para parejas, grupo de amigos y familias que quieren compartir la experiencia y sentirse más protegidos y seguros por la jaula antivuelco.",
     "included": [
       {
-        "text": "Fiambre tradicional",
+        "text": "Comida tradicional Colombiana: fiambre (plato típico antioqueño envuelto en hoja de bijao)",
         "icon": "Sandwich"
       },
       {
@@ -191,42 +191,37 @@
       {
         "time": "1",
         "activity": "Bienvenida y preparación",
-        "description": "Registro y firma de documentos, inducción de seguridad"
+        "description": "Registro, firma de documentos e inducción de manejo."
       },
       {
         "time": "2",
-        "activity": "Off Road a María Parda",
-        "description": "Continuamos nuestra aventura hacia el icónico Río Cocorná"
+        "activity": "Centro poblado La Piñuela",
+        "description": "Cruce cauteloso por el caserío."
       },
       {
         "time": "3",
-        "activity": "Leyenda María Parda",
-        "description": "Breve historia y baño en el río María Parda"
+        "activity": "Corazón de la montaña",
+        "description": "Ruta por la montaña y parada panoramica en el río Santo Domingo."
       },
       {
         "time": "4",
-        "activity": "Off Road a El Siete",
-        "description": "Avanzamos al siguiente punto lleno de historia y naturaleza"
+        "activity": "Cascadas Las Brujas",
+        "description": "Relato histórico y baño."
       },
       {
         "time": "5",
-        "activity": "Viaje al centro de la montaña",
-        "description": "Hermosos paisajes y río Santo Domingo"
+        "activity": "Travesía extrema off-road",
+        "description": "Tramo técnico final de alta exigencia."
       },
       {
         "time": "6",
-        "activity": "Cascadas Las Brujas",
-        "description": "Baño en aguas cristalinas"
-      },
-      {
-        "time": "7",
-        "activity": "Viaje al Río Melcocho",
-        "description": "Off-road extremo hasta el paraíso natural del Melcocho"
+        "activity": "Llegada al Río Melcocho y fiambre",
+        "description": "Descanso, baño en el río y almuerzo con fiambre típico colombiano."
       }
     ],
     "requirements": [
       {
-        "text": "+10 años",
+        "text": "+18 años",
         "icon": "CreditCard"
       },
       {
@@ -234,7 +229,7 @@
         "icon": "Bike"
       },
       {
-        "text": "Menores con tutores legales",
+        "text": "Menores con tutores legales solo como pasajeros",
         "icon": "Baby"
       },
       {
@@ -261,13 +256,13 @@
     "name": "Buggy Extremo",
     "shortDescription": "Siente la potencia bajo tus manos mientras conquistas el camino con velocidad, lodo y emoción.",
     "priceCOP": "1.190.000",
-    "priceForCouplesCOP": "3 Puestos",
+    "priceForCouplesCOP": "4 Puestos",
     "priceUSD": 298,
-    "priceForCouplesUSD": "4 seats",
+    "priceForCouplesUSD": "4 Puestos",
     "priceEUR": 333,
-    "priceForCouplesEUR": "4 seats",
+    "priceForCouplesEUR": "4 Puestos",
     "price": "1.190.000",
-    "price2": "3 Puestos",
+    "price2": "4 Puestos",
     "individual": "Buggy",
     "pareja": "Capacidad",
     "capacidad": "Máx. 4 personas",
@@ -280,7 +275,7 @@
         "icon": "Mountain"
       },
       {
-        "text": "Máxima adrenalina para 4 personas",
+        "text": "Máxima adrenalina",
         "icon": "Zap"
       },
       {
@@ -292,18 +287,18 @@
         "icon": "Mountain"
       },
       {
-        "text": "Fiambre",
+        "text": "Comida tradicional Colombiana: fiambre (plato típico antioqueño envuelto en hoja de bijao)",
         "icon": "Sandwich"
       }
     ],
-    "fullDescription": "Para los verdaderos aventureros. Este tour avanzado te desafía con terrenos extremos, pendientes pronunciadas, obstáculos naturales y velocidades que harán que tu corazón se acelere a bordo de un Buggy 4x4.",
+    "fullDescription": "Para los verdaderos aventureros: este tour avanzado te desafía con terrenos extremos, pendientes pronunciadas y obstáculos naturales al volante de un Buggy 4x4. La recompensa final es el paradisíaco Río Melcocho, famoso por tener una de las aguas más cristalinas de Colombia, donde podrás sumergirte y recargar energías rodeado de naturaleza virgen.\n\nEl fiambre tradicional Colombiano es un plato de comida portátil, compuesto por arroz, chicharrón, papa, platano maduro y huevo, estos  alimentos son cocinados por separado, se reúnen y envuelven en hojas de plátano o de bijao (atadas con pita, cabuya o bejuco).\n\nEl Buggy es la mejor opción para parejas, grupo de amigos y familias que quieren compartir la experiencia y sentirse más protegidos y seguros por la jaula antivuelco.\n\nLa Cuatrimoto es la mejor opción para quienes buscan conducción individual, mayor contacto directo con el barro/agua y una experiencia más física.",
     "included": [
       {
         "text": "Buggy 4x4 de alta potencia",
         "icon": "Truck"
       },
       {
-        "text": "Fiambre tradicional",
+        "text": "Comida tradicional Colombiana: fiambre (plato típico antioqueño envuelto en hoja de bijao)",
         "icon": "Sandwich"
       },
       {
@@ -327,37 +322,32 @@
       {
         "time": "1",
         "activity": "Bienvenida y preparación",
-        "description": "Registro y firma de documentos, inducción de manejo Buggy"
+        "description": "Registro, firma de documentos e inducción de manejo."
       },
       {
         "time": "2",
-        "activity": "Off Road a María Parda",
-        "description": "Continuamos hacia el icónico Río Cocorná"
+        "activity": "Centro poblado La Piñuela",
+        "description": "Cruce cauteloso por el caserío."
       },
       {
         "time": "3",
-        "activity": "Leyenda María Parda",
-        "description": "Breve historia y baño refrescante"
+        "activity": "Corazón de la montaña",
+        "description": "Ruta por la montaña y parada panoramica en el río Santo Domingo."
       },
       {
         "time": "4",
-        "activity": "Off Road a El Siete",
-        "description": "Avanzamos por caminos de montaña"
+        "activity": "Cascadas Las Brujas",
+        "description": "Relato histórico y baño."
       },
       {
         "time": "5",
-        "activity": "Viaje al centro de la montaña",
-        "description": "Conocemos el majestuoso río Santo Domingo"
+        "activity": "Travesía extrema off-road",
+        "description": "Tramo técnico final de alta exigencia."
       },
       {
         "time": "6",
-        "activity": "Cascadas Las Brujas",
-        "description": "Relato histórico y baño"
-      },
-      {
-        "time": "7",
-        "activity": "Llegada al Río Melcocho",
-        "description": "Travesía extrema off-road"
+        "activity": "Llegada al Río Melcocho y fiambre",
+        "description": "Descanso, baño en el río y almuerzo con fiambre típico colombiano."
       }
     ],
     "requirements": [
@@ -393,13 +383,13 @@
     "destinationId": "medellin",
     "category": "parapente",
     "name": "Parapente Cañón de Cocorná",
-    "shortDescription": "Sobrevuela por uno de los paisajes más hermosos del oriente antioqueño a 800m de altura sobre el cañón y cascadas.",
+    "shortDescription": "Sobrevuela el oriente antioqueño y sus cascadas, podras llegar a +800 m sde altura obre el despegue.",
     "priceCOP": "160.000",
     "priceForCouplesCOP": "198.000",
-    "priceUSD": 40,
+    "priceUSD": 50,
     "priceForCouplesUSD": 62,
     "priceEUR": 45,
-    "priceForCouplesEUR": 55,
+    "priceForCouplesEUR": 56,
     "price": "160.000",
     "price2": "198.000",
     "individual": "Vuelo individual",
@@ -426,7 +416,7 @@
         "icon": "Camera"
       }
     ],
-    "fullDescription": "Experimenta la emoción inigualable de volar a más de 800m de altura sobre el impresionante cañón de Cocorná en Antioquia. Disfruta de vistas naturales majestuosas, siente la brisa termal y descubre dos cascadas emblemáticas desde el aire con instructores certificados de amplia trayectoria.",
+    "fullDescription": "Corre hacia el borde de la montaña, deja el suelo atrás y suspéndete en el aire sobre el cañón de Cocorná, Antioquia. Pasando sobre las cascadas Cabellera de Venus y La Chorrera. Con un piloto profesional certificado, podrás subir hasta 800 metros sobre el punto de despegue y solicitar maniobras dinámicas en pleno vuelo si las condiciones lo permiten. Sin experiencia previa, con equipo homologado y la posibilidad de registrar todo en cámara 360°.",
     "included": [
       {
         "text": "Vuelo biplaza con instructor profesional",
@@ -609,15 +599,15 @@
     "destinationId": "medellin",
     "category": "torrentismo",
     "name": "Torrentismo en Cascadas",
-    "shortDescription": "Desciende por vertiginosas cascadas de 35 metros en medio de cañones y formaciones rocosas naturales.",
+    "shortDescription": "Aventura y adrenalina en Cascada Cabellera de Venus  desciende 30 metros en rápel entre cañones, vegetación y formaciones rocosas naturales.",
     "priceCOP": "198.000",
-    "priceForCouplesCOP": "250.000",
-    "priceUSD": 50,
-    "priceForCouplesUSD": 79,
-    "priceEUR": 55,
-    "priceForCouplesEUR": 70,
+    "priceForCouplesCOP": "327.000",
+    "priceUSD": 61,
+    "priceForCouplesUSD": 102,
+    "priceEUR": 56,
+    "priceForCouplesEUR": 94,
     "price": "198.000",
-    "price2": "250.000",
+    "price2": "327.000",
     "individual": "Precio por persona",
     "pareja": "Tarifa por pareja",
     "capacidad": "Máx. 8 personas",
@@ -642,45 +632,58 @@
         "icon": "Droplets"
       }
     ],
-    "fullDescription": "Siente el poder del agua mientras desciendes en rapel por impresionantes cascadas naturales rodeadas de densa vegetación tropical. Una experiencia de aventura vertical con los más altos estándares de seguridad internacional.",
+    "fullDescription": "Rápel en plena selva tropical de Medellin - Cocorná: desciende 35 metros por la cascada Cabellera de Venus con equipo certificado, instrucción previa y acompañamiento profesional.",
     "included": [
       {
-        "text": "Arnés pélvico y casco homologado",
+        "text": "Arnés y casco homologados",
         "icon": "ShieldCheck"
       },
       {
-        "text": "Cuerdas dinámicas y descensores profesionales",
+        "text": "Cuerdas semiestáticas y descensores profesionales",
         "icon": "Shield"
       },
       {
-        "text": "Guía profesional de montaña y rescate vertical",
+        "text": "Inducción previa y guía profesional de montaña y rescate vertical",
         "icon": "UserCheck"
       },
       {
-        "text": "Póliza de seguro básica contra accidentes",
+        "text": "Póliza de seguro contra accidentes",
         "icon": "FileText"
+      },
+      {
+        "text": "Transporte a la cascada Cabellera de Venus",
+        "icon": "Truck"
+      },
+      {
+        "text": "Hidratación durante la actividad",
+        "icon": "Droplets"
       }
     ],
     "itinerary": [
       {
         "time": "1",
-        "activity": "Charla técnica y equipamiento",
-        "description": "Ajuste de arnés, casco y práctica en pared seca"
+        "activity": "Registro, inducción y equipo",
+        "description": "Verificación de datos, entrega y ajuste de equipo homologado e instrucción técnica"
       },
       {
         "time": "2",
-        "activity": "Caminata ecológica de aproximación",
-        "description": "Sendero por el bosque húmedo tropical hacia la cumbre"
+        "activity": "Acceso en camioneta por bosque",
+        "description": "Traslado hacia la parte alta de la cascada Cabellera de Venus"
       },
       {
         "time": "3",
-        "activity": "Descenso por la cascada",
-        "description": "Rapel emocionante a través del flujo de agua"
+        "activity": "Descenso de 35 metros",
+        "description": "Rápel guiado a través del agua con acompañamiento de rescate vertical"
       },
       {
         "time": "4",
-        "activity": "Baño en piscina natural y regreso",
-        "description": "Tiempo libre en el charco y retorno al campamento base"
+        "activity": "Pausa e hidratación en la poza",
+        "description": "Momento de descanso e hidratación en el charco bajo indicación del guía"
+      },
+      {
+        "time": "5",
+        "activity": "Retorno y cierre",
+        "description": "Regreso desde la zona de la cascada, devolución de equipo y cierre"
       }
     ],
     "requirements": [
