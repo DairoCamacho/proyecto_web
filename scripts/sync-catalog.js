@@ -1,6 +1,6 @@
 /**
  * Script de Sincronización del Catálogo de Actividades y Combos desde Google Sheets
- * 
+ *
  * Uso:
  *   yarn sync:catalog
  *   node scripts/sync-catalog.js [--sheet-id=<ID>]
@@ -620,9 +620,9 @@ function formatCop(value) {
     if (num === 0) return trimmed;
     // Si el número es menor a 10000 (ej: 185, 1190, 1346), la hoja lo expresa en miles.
     // Se completa a su valor real (ej: 185000, 1190000, 1346000).
-    if (num < 10000) {
-      num = num * 1000;
-    }
+    // if (num < 10000) {
+    //   num = num * 1000;
+    // }
     // Formatear con puntos como separadores de miles
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
@@ -831,7 +831,7 @@ async function main() {
       console.warn(`\n[Sync][AVISO] La pestaña 'Combos' en Google Sheets aún no contiene la estructura o datos de combos (detectadas ${validatedCombos.length} filas sin rutas vinculadas o no clasificadas como combos).`);
       console.warn(`[Sync][AVISO] Utilizando la plantilla local 'catalogo_combos_template.csv' para proteger los combos de la plataforma (ej. Plan Día de Sol).`);
       console.warn(`[Sync][TIP] Copia el contenido de 'public/templates/catalogo_combos_template.csv' en la pestaña 'Combos' de tu Google Sheets para activarla.\n`);
-      
+
       const templatePath = path.resolve(__dirname, '../public/templates/catalogo_combos_template.csv');
       const fallbackContent = fs.readFileSync(templatePath, 'utf-8');
       const { data: templateCombos } = parseCsv(fallbackContent);
